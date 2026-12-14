@@ -216,7 +216,14 @@ html[data-night=true] .calendar-day.saturday .calendar-day-heading,html[data-nig
 .stats-comparison-bar{height:7px;background:var(--soft);border-radius:6px;overflow:hidden}
 .stats-comparison-bar span{display:block;height:100%}
 @media(max-width:640px){.expense-chart{grid-template-columns:1fr;gap:14px}.expense-wheel{width:min(100%,270px)}}
-</style><style>.legacy-plan{opacity:.76;background:var(--soft);color:var(--muted)}.legacy-plan button{color:var(--ink)}</style></head>
+</style><style>.legacy-plan{opacity:.76;background:var(--soft);color:var(--muted)}.legacy-plan button{color:var(--ink)}</style><style>
+.home-card-slot{position:relative;display:flow-root}
+.home-card-slot>.home-card{margin:6px 0}
+.home-card-slot>.home-card:not(.home-budget),.home-card-slot>.home-budget{padding-right:42px}
+.home-card-grip{position:absolute;top:10px;right:7px;z-index:1;display:grid;place-items:center;width:32px;height:36px;padding:0;background:transparent;color:var(--muted);font-size:22px;cursor:grab;touch-action:none;user-select:none}
+.home-card-slot.home-card-dragging{opacity:.68;outline:2px solid var(--blue);border-radius:16px;cursor:grabbing;user-select:none}
+.home-card-slot.home-card-dragging .home-card-grip{cursor:grabbing}
+</style></head>
 <body><div id="startupScreen" role="status" aria-label="가계부를 불러오는 중">
 <img src="./icon-192.png" width="112" height="112" alt=""><p aria-hidden="true">가계부를 불러오는중<span class="loader-dots"><span>.</span><span>.</span><span>.</span></span></p></div><section id="accountGate" class="wrap"><h1>트리머니가계부</h1><p id="gateMessage">로그인 확인 중…</p><div id="gateMount"></div></section><main class="wrap" id="privateMain" hidden>
 <header class="top"><div><h1>트리머니가계부</h1><p id="accountGreeting" role="status" aria-live="polite">로그인 확인 중…</p><p id="saveStatus" role="status" aria-live="polite" style="font-size:12px;margin:4px 0 0" hidden></p></div><div class="actions header-actions"><button class="secondary header-page-action" id="homeSettingsBtn" type="button" aria-label="홈 화면 설정"><svg class="ui-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button class="secondary header-page-action" hidden id="ledgerSettingsBtn" aria-label="가계부 카테고리 지정"><svg class="ui-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13 12 21 3 12V4h8l9 9ZM7 8h.01"/></svg></button><div class="utility-menu"><button class="secondary" id="utilityToggle" aria-expanded="false" aria-controls="utilityPanel" aria-label="메뉴">☰</button><div id="utilityPanel" hidden><button class="secondary" id="settingsBtn">설정</button><button class="secondary" id="accountBtn">계정 / 로그아웃</button><button class="secondary" id="paymentMethodsBtn">카드 · 계좌 관리</button><button class="secondary" id="helpBtn">도움말</button><button class="secondary" id="themeBtn">배경색 및 테마 설정</button></div></div></div></header>
@@ -227,7 +234,7 @@ html[data-night=true] .calendar-day.saturday .calendar-day-heading,html[data-nig
   <div class="line"><span>이번 달 예상 잔액</span><strong id="expectedValue"></strong></div>
 </div>
 <div id="homeExtras" hidden>
-  <div id="homeExtraRows"></div>
+  <div id="homeExtraRows"></div><span id="homeOrderStatus" class="visually-hidden" role="status"></span>
   <section class="panel home-card" id="homeEmergency" hidden><div class="line"><strong>비상금</strong><strong id="emergencyValue">0원</strong><button class="secondary" id="emergencyManageBtn">관리</button></div><div id="emergencyCards"></div>
 <details id="emergencyHistoryPanel" open><summary>월별 입출금 내역</summary><div id="emergencyHistory"></div></details><div class="actions" id="emergencyHistoryActions"></div></section>
 </div></section>
@@ -765,16 +772,102 @@ $('saveLivingBudget').onclick=()=>{
   (state.settings.livingBudgets??={})[todayMonth()]=amount;
   if(saveDestructiveChange(previous))closeModal($('livingModal'));
 };
+function orderHomeCards(rows,saved){
+  const ids=new Map((Array.isArray(saved)?saved:[]).map((id,index)=>[id,index]));
+  return rows.slice().sort((a,b)=>(ids.get(a[0])??Infinity)-(ids.get(b[0])??Infinity));
+}
+function homeCardNodes(){return [...$('homeExtraRows').querySelectorAll('[data-home-card]')];}
+function homeCardIds(){return homeCardNodes().map(card=>card.dataset.homeCard);}
+function saveHomeCardOrder(ids,focusId){
+  const previous=JSON.parse(JSON.stringify(state));
+  state.settings.homeCardOrder=ids;
+  if(!saveDestructiveChange(previous)){
+    renderHome();
+    return;
+  }
+  $('homeOrderStatus').textContent='카드 순서를 저장했습니다.';
+  if(focusId)homeCardNodes().find(card=>card.dataset.homeCard===focusId)?.querySelector('.home-card-grip')?.focus({preventScroll:true});
+}
+let homeDrag=null,suppressHomeClick=false;
+const homeCardList=$('homeExtraRows');
+homeCardList.addEventListener('pointerdown',event=>{
+  if(!accountReady||homeDrag||!event.isPrimary||event.button!==0||homeCardNodes().length<2)return;
+  const card=event.target.closest('[data-home-card]');
+  if(!card||event.target.closest('button:not(.home-card-grip):not(.home-budget),input,summary,a,select'))return;
+  const drag={card,pointer:event.pointerId,x:event.clientX,y:event.clientY,initial:homeCardIds(),active:false};
+  homeDrag=drag;
+  drag.timer=setTimeout(()=>{
+    if(homeDrag!==drag||!card.isConnected)return;
+    drag.active=true;card.classList.add('home-card-dragging');
+    $('homeOrderStatus').textContent='위아래로 끌어서 순서를 바꾸세요.';
+  },350);
+});
+document.addEventListener('pointermove',event=>{
+  const drag=homeDrag;
+  if(!drag||event.pointerId!==drag.pointer)return;
+  if(!drag.active){
+    if(Math.hypot(event.clientX-drag.x,event.clientY-drag.y)>10)finishHomeDrag(false);
+    return;
+  }
+  const cards=homeCardNodes(),index=cards.indexOf(drag.card);
+  const middle=card=>{const rect=card.getBoundingClientRect();return rect.top+rect.height/2;};
+  const before=cards.slice(0,index).find(card=>event.clientY<middle(card));
+  if(before){homeCardList.insertBefore(drag.card,before);return;}
+  const after=cards.slice(index+1).findLast(card=>event.clientY>middle(card));
+  if(after)after.after(drag.card);
+});
+homeCardList.addEventListener('touchmove',event=>{
+  if(homeDrag?.active&&event.cancelable)event.preventDefault();
+},{passive:false});
+function finishHomeDrag(commit){
+  const drag=homeDrag;
+  if(!drag)return;
+  clearTimeout(drag.timer);homeDrag=null;
+  if(!drag.active)return;
+  drag.card.classList.remove('home-card-dragging');
+  suppressHomeClick=true;setTimeout(()=>{suppressHomeClick=false;},0);
+  const order=homeCardIds();
+  if(commit&&accountReady&&order.some((id,index)=>id!==drag.initial[index]))saveHomeCardOrder(order);
+  else if(accountReady)renderHome();
+}
+document.addEventListener('pointerup',event=>{if(homeDrag?.pointer===event.pointerId)finishHomeDrag(true);});
+document.addEventListener('pointercancel',event=>{if(homeDrag?.pointer===event.pointerId)finishHomeDrag(false);});
+homeCardList.addEventListener('click',event=>{
+  if(suppressHomeClick){event.preventDefault();event.stopImmediatePropagation();}
+},true);
+homeCardList.addEventListener('contextmenu',event=>{
+  const target=event.target.closest('[data-home-card]');
+  if(target&&homeDrag)event.preventDefault();
+});
+homeCardList.addEventListener('keydown',event=>{
+  const grip=event.target.closest('.home-card-grip');
+  if(!grip||!['ArrowUp','ArrowDown'].includes(event.key)||!accountReady)return;
+  const id=grip.closest('[data-home-card]').dataset.homeCard;
+  const ids=homeCardIds(),index=ids.indexOf(id),next=index+(event.key==='ArrowUp'?-1:1);
+  if(index<0||next<0||next>=ids.length)return;
+  event.preventDefault();ids.splice(index,1);ids.splice(next,0,id);
+  saveHomeCardOrder(ids,id);
+});
+function homeCardContent(id,label,content){
+  return `<div class="home-card-slot" data-home-card="${esc(id)}"><button type="button" class="home-card-grip" aria-label="${esc(label)} 순서 이동" title="길게 눌러 이동 · 키보드 ↑ ↓"><span aria-hidden="true">⠿</span></button>${content}</div>`;
+}
 function renderHome(){
+  if(homeDrag?.active&&accountReady)return;
   const p=projection(todayMonth()), enabled=new Set(readHomeDisplay().filter(x=>x.enabled).map(x=>x.id));
   $('balanceValue').textContent=formatSigned(state.settings.balance);
   $('expectedValue').textContent=p?formatSigned(p.closing):'계획 시작 전';
   $('expectedValue').className=p&&p.closing<0?'negative':'';
   renderEmergency();
-  $('homeEmergency').hidden=!enabled.has('emergency');
-  const rows=homeDisplayOptions().filter(([id])=>enabled.has(id)&&id!=='emergency');
+  const emergency=$('homeEmergency');
+  $('homeExtras').append(emergency);
+  emergency.hidden=!enabled.has('emergency');
+  const options=homeDisplayOptions().filter(([id])=>enabled.has(id));
+  const rows=orderHomeCards([...options.filter(([id])=>id!=='emergency'),...options.filter(([id])=>id==='emergency')],state.settings.homeCardOrder);
   const month=todayMonth();
-  $('homeExtraRows').innerHTML=rows.map(([id,label,amount])=>{
+  $('homeExtraRows').innerHTML=rows.map(([id,label,amount])=>homeCardContent(id,label,makeCard(id,label,amount))).join('');
+  function makeCard(id,label,amount){
+    if(id==='emergency')return '';
+
     if(id==='fixed'||id==='living'){
       const total=id==='fixed'?fixedTotal():livingBudget(month),used=id==='fixed'?fixedPaidTotal(month):homeLivingSpent();
       const period=id==='living'?livingPeriod():null;
@@ -788,9 +881,11 @@ function renderHome(){
         ${budgetProgress(paid,paid+remaining)}<div class="line"><span>반영 ${won(paid)}</span><span>남은 예정 ${won(remaining)}</span></div></section>`;
     }
     return `<section class="panel home-card"><div class="line"><span>${esc(label)}</span><strong>${formatSigned(amount)}</strong></div></section>`;
-  }).join('');
+  }
+  const emergencySlot=homeCardNodes().find(card=>card.dataset.homeCard==='emergency');
+  if(emergencySlot)emergencySlot.append(emergency);
   $('homeExtraRows').querySelectorAll('[data-home-budget]').forEach(button=>button.onclick=button.dataset.homeBudget==='fixed'?openHomeFixed:openLivingBudget);
-  $('homeExtras').hidden=!rows.length&&$('homeEmergency').hidden;
+  $('homeExtras').hidden=!rows.length;
 }
 function render(){
   state.settings.fixed=fixedTotal();
@@ -1001,7 +1096,7 @@ function showStartup(){
   },25000);
 }
 function hideStartup(){clearTimeout(startupTimer);$('startupScreen').hidden=true;}
-function gate(ready){const entering=ready&&!accountReady;accountReady=ready;$("privateMain").hidden=!ready;$("accountGate").hidden=ready; if(!ready){accountPanelOpen=false;$("gateMount").appendChild(accountPanel);accountPanel.hidden=false;document.querySelectorAll(".modal.show").forEach(closeModal);}else{$("privateMain").querySelector("header").after(accountPanel);}updateAccountPanel();if(entering){showPage('home');hideStartup();}}
+function gate(ready){if(!ready)finishHomeDrag(false);const entering=ready&&!accountReady;accountReady=ready;$("privateMain").hidden=!ready;$("accountGate").hidden=ready; if(!ready){accountPanelOpen=false;$("gateMount").appendChild(accountPanel);accountPanel.hidden=false;document.querySelectorAll(".modal.show").forEach(closeModal);}else{$("privateMain").querySelector("header").after(accountPanel);}updateAccountPanel();if(entering){showPage('home');hideStartup();}}
 function updateAccountPanel(){accountPanel.hidden=accountReady&&!accountPanelOpen;$("closeAccountBtn").hidden=!accountReady;$("accountBtn").setAttribute("aria-expanded",String(accountReady&&accountPanelOpen));}
 $("accountBtn").onclick=()=>{accountPanelOpen=true;updateAccountPanel();};
 $("closeAccountBtn").onclick=()=>{accountPanelOpen=false;updateAccountPanel();};
@@ -1206,6 +1301,7 @@ window.addEventListener('beforeunload',e=>{if([...document.querySelectorAll('.mo
 let ledgerSelectedDate=new Date().toLocaleDateString('en-CA'),ledgerViewedMonth=todayMonth();
 const pages={home:['homePage','homeTab'],asset:['assetPage','assetTab'],ledger:['ledgerPage','ledgerTab'],stats:['statsPage','statsTab'],tree:['treePage','treeTab']};
 function showPage(page){
+  if(page!=='home')finishHomeDrag(false);
   $('homeSettingsBtn').hidden=page!=='home';
   $('ledgerSettingsBtn').hidden=page!=='ledger';
   for(const [name,[panel,tab]] of Object.entries(pages)){
