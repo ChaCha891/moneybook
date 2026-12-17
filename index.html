@@ -114,13 +114,31 @@ button.ghost{color:var(--ink)}
 @media(max-width:520px){.ledger-month-panel{padding:10px}.bottom-tabs button{padding:8px 2px}.top .actions:has(.utility-menu){width:auto}.home-summary .line{gap:6px}}
 
 
-.category-listboxes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:20px}
-.category-listboxes>div{min-width:0;display:flex;flex-direction:column;gap:6px}
-.category-listboxes select{width:100%;height:180px;padding:5px;overflow:auto;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px}
-.category-listboxes select option{padding:8px 5px;white-space:normal;overflow-wrap:anywhere}
-.category-listboxes select option:checked{background:var(--light);color:var(--ink);font-weight:700}
-.category-listboxes button{font-size:12px;padding:8px;min-height:36px}
-.category-listbox-actions{display:flex;gap:5px;flex-wrap:wrap}
+
+.category-listboxes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.category-listboxes>div{min-width:0;display:flex;flex-direction:column;gap:8px}
+.category-listboxes h3{margin:0;font-size:14px}
+.category-listbox{height:clamp(200px,42vh,340px);overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:10px;padding:4px;background:var(--surface);scrollbar-width:thin}
+.category-listbox-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.category-listbox-actions button{min-height:40px;padding:5px;font-size:20px;line-height:1}
+.category-list-row{min-width:0;border:1px solid transparent;border-bottom-color:var(--line);border-radius:6px;padding:3px;margin:2px 0;display:flex;align-items:center;flex-wrap:wrap;gap:3px}
+.category-list-row:last-child{border-bottom-color:transparent}
+.category-list-row.selected{border-color:var(--blue);background:var(--light)}
+.category-list-row.marked{background:var(--soft);color:var(--red);border-color:var(--line)}
+.category-list-row.selected.marked{border-color:var(--red)}
+.category-list-row.marked .category-row-name{text-decoration:line-through;color:var(--red);opacity:.85}
+.category-list-row .category-row-name{flex:1 1 0;min-width:0;padding:8px 4px;text-align:left;border:0;background:transparent;color:var(--ink);font-weight:600;font-size:13px;white-space:normal;overflow-wrap:anywhere}
+.category-list-row .category-row-name[aria-pressed=true]{font-weight:800}
+.category-list-row .category-inline-name{flex:1 1 0;min-width:0;width:0;margin:0;padding:6px 4px;font-size:13px;border-color:var(--blue);border-radius:5px}
+.category-list-row .category-row-tool{flex:0 0 auto;min-width:25px;min-height:28px;padding:3px 5px;border-radius:5px;font-size:14px;line-height:1;background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.category-list-row .category-row-tool.undo{color:var(--red);border-color:var(--red)}
+.category-payday{flex-basis:100%;display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:0 4px 4px;color:var(--muted);font-size:11px;margin:0}
+.category-payday input{width:52px;min-width:0;padding:4px 3px;margin:0;font-size:13px;border-radius:5px}
+.category-empty{font-size:12px;color:var(--muted);padding:10px 4px;text-align:center;overflow-wrap:anywhere}
+#categoryEditorHint{margin:4px 0 0;font-size:12px;line-height:1.6}
+#categoryEditorError{margin:6px 0 0;font-size:13px}
+@media(max-width:380px){.category-listboxes{gap:7px}.category-list-row .category-row-name{font-size:12px}.category-list-row .category-row-tool{min-width:22px;padding:3px}}
+
 .paid-highlight{background:var(--light)!important;background:color-mix(in srgb,var(--surface) 82%,var(--blue) 18%)!important;border-color:color-mix(in srgb,var(--line) 70%,var(--blue) 30%)!important}
 .fixed-payment-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;padding:12px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);margin:8px 0;align-items:center}
 .fixed-payment-row strong,.fixed-payment-row small{display:block;overflow-wrap:anywhere}
@@ -282,12 +300,7 @@ html[data-night=true] .calendar-day.saturday .calendar-day-heading,html[data-nig
 <div class="modal" id="flowDetailModal"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="flowDetailModalTitle"><div class="dialog-head"><h2 id="flowDetailModalTitle">월별 예산</h2><footer><button class="secondary" data-close="flowDetailModal">닫기</button></footer></div><div class="dialog-body"><div id="monthDetail"></div></div></div></div><div class="modal" id="ledgerDayModal"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="ledgerDayModalTitle"><div class="dialog-head"><h2 id="ledgerDayModalTitle">날짜별 내역</h2><footer><button class="secondary" data-close="ledgerDayModal">닫기</button></footer></div><div class="dialog-body"><div id="ledgerEntries"></div><button id="ledgerAdd">+ 수입·지출 입력</button></div></div></div><div class="modal" id="ledgerMonthModal"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="ledgerMonthModalTitle"><div class="dialog-head"><h2 id="ledgerMonthModalTitle">달력 이동</h2><footer><button class="secondary" data-close="ledgerMonthModal">닫기</button><button id="ledgerMonthApply">이동</button></footer></div><div class="dialog-body"><label for="ledgerMonth">연월</label><input type="month" id="ledgerMonth" lang="ko-KR"></div></div></div><div class="modal" id="statsPaymentModal"><div class="dialog" aria-labelledby="statsPaymentTitle"><div class="dialog-head"><h2 id="statsPaymentTitle">카드 · 계좌별 거래 통계</h2><footer><button class="secondary" data-close="statsPaymentModal">닫기</button></footer></div><div class="dialog-body"><p id="statsPaymentPeriod" class="muted"></p><div id="statsPaymentMethods"></div></div></div></div>
 <div class="modal" id="statsCompareModal"><div class="dialog" aria-labelledby="statsCompareTitle"><div class="dialog-head"><h2 id="statsCompareTitle">수입지출 비교</h2><footer><button class="secondary" data-close="statsCompareModal">닫기</button></footer></div><div class="dialog-body"><div class="fields"><div class="field"><label for="statsCompareStart">시작 날짜</label><input id="statsCompareStart" type="date"></div><div class="field"><label for="statsCompareCount">비교 기간</label><select id="statsCompareCount"><option value="6">6개월</option><option value="12">12개월</option></select></div></div><p id="statsComparePeriod" class="muted"></p><div id="statsTrend"></div></div></div></div>
 <div class="modal" id="statsRangeModal"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="statsRangeModalTitle"><div class="dialog-head"><h2 id="statsRangeModalTitle">통계 기간 선택</h2><footer><button class="secondary" data-close="statsRangeModal">닫기</button><button id="statsApplyRange">적용</button></footer></div><div class="dialog-body"><label for="statsFrom">시작일</label><input id="statsFrom" type="date"><label for="statsTo">종료일</label><input id="statsTo" type="date"><p id="statsRangeError" class="error" role="status"></p></div></div></div><div class="modal" id="ledgerModal"><div class="dialog"><div class="dialog-head"><h2>가계부 내역 입력</h2><footer><button class="secondary" data-close="ledgerModal">취소</button><button id="ledgerSave">저장</button></footer></div><div class="dialog-body"><div class="fields"><div class="field"><label for="lDate">날짜</label><input type="date" lang="ko-KR" id="lDate" aria-describedby="ledgerDateDisplay"><small id="ledgerDateDisplay"></small></div><div class="field"><label for="lType">구분</label><select id="lType"><option value="expense">지출</option><option value="income">수입</option></select></div><div class="field" id="lMethodWrap"><label for="lMethod">결제수단</label><select id="lMethod"><option value="debit">체크카드</option><option value="credit">신용카드</option><option value="postpaid">후불 교통카드</option></select></div><div class="field" id="lPaymentMethodWrap"><label for="lPaymentMethod">등록 카드 · 계좌</label><select id="lPaymentMethod"></select></div><div class="field"><label for="lAmount">금액</label><input type="text" inputmode="numeric" data-money-input id="lAmount"></div><div class="field" id="lCategoryWrap"><label for="lCategory">카테고리</label><select id="lCategory"></select></div><div class="field" id="lTransportWrap" style="display:none"><label for="lTransportType">교통비 구분</label><select id="lTransportType"><option value="fuel">기름값</option><option value="postpaid">후불 교통비</option></select></div><div class="field full"><label for="lMemo">내용</label><input id="lMemo" maxlength="120" placeholder="거래 내용 입력 (선택)"></div></div></div></div></div>
-<div class="modal" id="ledgerCategoriesModal"><div class="dialog" aria-labelledby="ledgerCategoriesModalTitle"><div class="dialog-head"><h2 id="ledgerCategoriesModalTitle">카테고리 지정</h2><footer><button class="secondary" data-close="ledgerCategoriesModal">닫기</button><button id="saveLedgerCategory">저장</button></footer></div><div class="dialog-body"><div id="ledgerCategoryList"></div><div class="fields">
-<div class="field"><label for="categoryParent">대분류</label><select id="categoryParent"></select></div>
-<div class="field" id="categoryParentNameField"><label for="categoryParentName">새 대분류 이름</label><input id="categoryParentName" maxlength="40"></div>
-<div class="field"><label for="categoryChildName">소분류 이름</label><input id="categoryChildName" maxlength="40"></div>
-<div class="field" id="categoryPayDayField" hidden><label for="categoryPayDay">다음 달 출금일</label><input id="categoryPayDay" type="number" min="1" max="31"></div>
-</div></div></div></div>
+<div class="modal" id="ledgerCategoriesModal"><div class="dialog" aria-labelledby="ledgerCategoriesModalTitle"><div class="dialog-head"><h2 id="ledgerCategoriesModalTitle">카테고리 지정</h2><footer><button class="secondary" data-close="ledgerCategoriesModal">닫기</button><button id="saveLedgerCategory">저장</button></footer></div><div class="dialog-body"><div id="ledgerCategoryList"></div><p class="muted" id="categoryEditorHint">+ 추가 · X 삭제 표시 · 작은 X 삭제 취소<br>대분류를 삭제하면 소분류도 함께 삭제됩니다. 저장 전까지 변경 사항은 적용되지 않습니다.</p><p id="categoryEditorError" class="error" role="status"></p></div></div></div>
 <div class="modal" id="emergencyModal"><div class="dialog" aria-labelledby="emergencyModalTitle"><div class="dialog-head"><h2 id="emergencyModalTitle">비상금 관리</h2><footer><button class="secondary" data-close="emergencyModal">닫기</button><button id="saveEmergencyTransferBtn">저장</button></footer></div><div class="dialog-body"><div class="fields"><div class="field"><label for="emergencyAction">구분</label><select id="emergencyAction"><option value="deposit">입금</option><option value="withdraw">출금</option></select></div>
 <div class="field"><label for="emergencyTransferAmount">금액</label><input id="emergencyTransferAmount" inputmode="numeric" data-money-input></div>
 <div class="field full"><label for="emergencyCard">카드 이름</label><input id="emergencyCard" maxlength="50" list="emergencyCardNames"><datalist id="emergencyCardNames"></datalist></div></div></div></div></div>
@@ -1312,6 +1325,7 @@ const openModals=[];
 const modalTriggers=new WeakMap();
 function topModal(){return openModals.at(-1);}
 function modalSnapshot(modal){
+  if(modal.id==='ledgerCategoriesModal')return categoryDraftSnapshot();
   const fields=[...modal.querySelectorAll('input,select,textarea')].filter(input=>!input.readOnly).map(input=>[
     input.id,input.name,input.type,input.matches('[data-money-input]')?readMoneyInput(input):input.value,
     input.type==='checkbox'||input.type==='radio'?input.checked:null
@@ -1354,6 +1368,7 @@ function closeModal(modal){
   modalDrafts.delete(modal);
   if(modal.id==='themeModal'){themeDraft=null;applyAppearance();}
   if(modal.id==='flowDetailModal')setFlowSummary();
+  if(modal.id==='ledgerCategoriesModal'){categoryDraft=null;categoryEditField=null;}
   syncModalStack();
   const trigger=modalTriggers.get(modal);
   if(restore&&trigger?.isConnected&&!trigger.closest('[inert],.modal:not(.show)'))trigger.focus({preventScroll:true});
@@ -1553,70 +1568,148 @@ function normalizeLedgerCategories(profile){
   }
   return changed;
 }
-let categoryListGroup='',categoryListChild='';
-function isBuiltinGroup(group){return group.id==='postpaid'||['생활비','기타'].includes(group.name.trim());}
-function renderLedgerCategoryEditor(){
-  const groups=ledgerCategoryGroups();
-  if(!groups.some(group=>group.id===categoryListGroup))categoryListGroup=groups[0]?.id||'';
-  const group=groups.find(item=>item.id===categoryListGroup);
-  const children=ledgerCategoryChildren().filter(item=>item.groupId===categoryListGroup);
-  if(!children.some(child=>child.id===categoryListChild))categoryListChild=children[0]?.id||'';
-  $('ledgerCategoryList').innerHTML=`<div class="category-listboxes">
-    <div><label for="categoryGroupList">대분류 (${groups.length})</label><select id="categoryGroupList" size="6">${groups.map(g=>`<option value="${esc(g.id)}" ${g.id===categoryListGroup?'selected':''}>${esc(g.name)}</option>`).join('')}</select><div class="category-listbox-actions"><button class="danger" id="categoryGroupDelete" ${!group||isBuiltinGroup(group)?'disabled':''}>대분류 삭제</button></div></div>
-    <div><label for="categoryChildList">소분류 (${children.length})</label><select id="categoryChildList" size="6" ${children.length?'':'disabled'}>${children.length?children.map(c=>`<option value="${esc(c.id)}" ${c.id===categoryListChild?'selected':''}>${esc(c.name)}${c.payDay?' · '+c.payDay+'일':''}</option>`).join(''):'<option>등록된 소분류 없음</option>'}</select><div class="category-listbox-actions"><button class="danger" id="categoryChildDelete" ${!categoryListChild?'disabled':''}>소분류 삭제</button>${group?.id==='postpaid'?`<button class="secondary" id="categoryChildEditDay" ${!categoryListChild?'disabled':''}>출금일 수정</button>`:''}</div></div>
-    </div>`;
-  $('categoryGroupList').onchange=()=>{categoryListGroup=$('categoryGroupList').value;categoryListChild='';renderLedgerCategoryEditor();$('categoryParent').value=categoryListGroup;$('categoryChildName').value='';$('categoryPayDay').value='';updateCategoryEditorFields();};
-  $('categoryChildList').onchange=()=>{categoryListChild=$('categoryChildList').value;};
-  $('categoryGroupDelete').onclick=()=>deleteLedgerCategory('group',categoryListGroup);
-  $('categoryChildDelete').onclick=()=>deleteLedgerCategory('child',categoryListChild);
-  if($('categoryChildEditDay'))$('categoryChildEditDay').onclick=()=>{const child=ledgerCategoryChildren().find(item=>item.id===categoryListChild);if(!child)return;$('categoryParent').value=child.groupId;$('categoryChildName').value=child.name;$('categoryPayDay').value=child.payDay;updateCategoryEditorFields();};
-}
-function deleteLedgerCategory(type,id){
-  const group=ledgerCategoryGroups().find(item=>item.id===id);
-  if(!id||(type==='group'&&(!group||isBuiltinGroup(group))))return;
-  if(!confirm('카테고리를 삭제할까요? 해당 거래들은 삭제하지 않고 기타로 변경합니다.'))return;
-  const previous=JSON.parse(JSON.stringify(state));
-  const ids=new Set([id]);
-  if(type==='group')for(const child of ledgerCategoryChildren())if(child.groupId===id)ids.add(child.id);
-  state.settings.ledgerCategoryGroups=(state.settings.ledgerCategoryGroups||[]).filter(row=>!ids.has(row.id));
-  state.settings.ledgerCategoryChildren=(state.settings.ledgerCategoryChildren||[]).filter(row=>!ids.has(row.id));
-  normalizeLedgerCategories(state);
-  if(saveDestructiveChange(previous)){resetLedgerCategoryEditor();modalDrafts.set($('ledgerCategoriesModal'),modalSnapshot($('ledgerCategoriesModal')));}
-}
 
-function updateCategoryEditorFields(){
-  const parent=$('categoryParent').value;
-  $('categoryParentNameField').hidden=parent!=='new';$('categoryPayDayField').hidden=parent!=='postpaid';
+let categoryListGroup='',categoryListChild='',categoryDraft=null,categoryEditField=null;
+function isBuiltinGroup(group){return group.id==='postpaid'||['생활비','기타'].includes(group.name.trim());}
+function categorySourceFingerprint(profile=state){
+  return JSON.stringify([profile.settings.ledgerCategoryGroups||[],profile.settings.ledgerCategoryChildren||[]]);
 }
-$('categoryParent').onchange=updateCategoryEditorFields;
+function makeCategoryDraft(profile){
+  const persistedIds=new Set((profile.settings.ledgerCategoryGroups||[]).map(group=>group.id));
+  return {
+    groupRows:ledgerCategoryGroups(profile).map(group=>({...group,deleted:false,builtin:isBuiltinGroup(group),synthetic:group.id==='postpaid'||!persistedIds.has(group.id)})),
+    childRows:ledgerCategoryChildren(profile).map(child=>({...child,deleted:false})),
+    base:categorySourceFingerprint(profile),owner:cloudUser?.id,epoch:accountEpoch
+  };
+}
+function categoryDraftSnapshot(){
+  if(!categoryDraft)return '';
+  return JSON.stringify([categoryDraft.groupRows,categoryDraft.childRows]);
+}
+function categoryDraftRows(kind){return kind==='group'?categoryDraft.groupRows:categoryDraft.childRows;}
+function categoryDraftRow(kind,rowId){return categoryDraftRows(kind).find(row=>row.id===rowId);}
+function categorySelectedGroup(){return categoryDraft?.groupRows.find(group=>group.id===categoryListGroup);}
+function categorySelectedChild(){return categoryDraft?.childRows.find(child=>child.id===categoryListChild&&child.groupId===categoryListGroup);}
+function categoryError(message=''){$('categoryEditorError').textContent=message;}
+function selectCategoryDraftRow(kind,rowId){
+  if(kind==='group'){categoryListGroup=rowId;categoryListChild='';}
+  else categoryListChild=rowId;
+  categoryEditField=null;categoryError();renderLedgerCategoryEditor();
+  focusCategoryControl(kind,rowId,'select');
+}
+function focusCategoryControl(kind,rowId,action){
+  const container=$(kind==='group'?'categoryGroupList':'categoryChildList');
+  if(!container)return;
+  const control=[...container.querySelectorAll('[data-cat-action]')].find(el=>el.dataset.catAction===action&&el.dataset.catId===rowId);
+  if(control){control.focus({preventScroll:true});control.scrollIntoView({block:'nearest',inline:'nearest'});if(action==='name')control.select();}
+}
+function startCategoryRename(kind,rowId){
+  const row=categoryDraftRow(kind,rowId),parent=categorySelectedGroup();
+  if(!row||row.deleted||row.builtin||(kind==='child'&&parent?.deleted))return;
+  if(kind==='group'){if(categoryListGroup!==rowId)categoryListChild='';categoryListGroup=rowId;}
+  else categoryListChild=rowId;
+  categoryEditField={kind,id:rowId};categoryError();renderLedgerCategoryEditor();focusCategoryControl(kind,rowId,'name');
+}
+function addCategoryDraftRow(kind){
+  if(!categoryDraft)return;
+  const parent=categorySelectedGroup(),rowId=id();
+  if(kind==='child'&&(!parent||parent.deleted))return;
+  const row=kind==='group'?{id:rowId,name:'',deleted:false,builtin:false,synthetic:false}:{id:rowId,groupId:parent.id,name:'',deleted:false,...(parent.id==='postpaid'?{payDay:''}:{})};
+  categoryDraftRows(kind).push(row);
+  if(kind==='group'){categoryListGroup=rowId;categoryListChild='';}
+  else categoryListChild=rowId;
+  categoryEditField={kind,id:rowId};categoryError();renderLedgerCategoryEditor();focusCategoryControl(kind,rowId,'name');
+}
+function markCategoryDraftRow(kind,rowId,marked){
+  const row=categoryDraftRow(kind,rowId);
+  if(!row||row.builtin||(kind==='child'&&categorySelectedGroup()?.deleted))return;
+  row.deleted=marked;categoryEditField=null;categoryError();renderLedgerCategoryEditor();
+  focusCategoryControl(kind,rowId,marked?'undo':'select');
+}
+function categoryRowMarkup(row,kind,parent){
+  const selected=(kind==='group'?categoryListGroup:categoryListChild)===row.id;
+  const inherited=kind==='child'&&parent?.deleted,marked=row.deleted||inherited;
+  const editing=categoryEditField?.kind===kind&&categoryEditField.id===row.id&&!marked;
+  const name=row.name||'새 '+(kind==='group'?'대분류':'소분류');
+  const data=`data-cat-kind="${kind}" data-cat-id="${esc(row.id)}"`;
+  return `<div class="category-list-row ${selected?'selected':''} ${marked?'marked':''}">
+    ${editing?`<input type="text" class="category-inline-name" data-cat-action="name" ${data} maxlength="40" placeholder="이름 입력" aria-label="${kind==='group'?'대분류':'소분류'} 이름" value="${esc(row.name)}">`:
+      `<button type="button" class="category-row-name" data-cat-action="select" ${data} aria-pressed="${selected}">${esc(name)}${kind==='child'&&parent?.id==='postpaid'&&(!selected||marked)&&row.payDay?' · '+esc(row.payDay)+'일':''}</button>`}
+    ${row.deleted&&!inherited?`<button type="button" class="category-row-tool undo" data-cat-action="undo" ${data} aria-label="${esc(name)} 삭제 취소" title="삭제 취소">×</button>`:
+      !marked&&!row.builtin&&!editing&&selected?`<button type="button" class="category-row-tool" data-cat-action="rename" ${data} aria-label="${esc(name)} 이름 수정" title="이름 수정">✎</button>`:''}
+    ${kind==='child'&&parent?.id==='postpaid'&&selected&&!marked?`<label class="category-payday">다음 달 <input type="number" min="1" max="31" inputmode="numeric" data-cat-action="payday" ${data} aria-label="${esc(name)} 출금일" value="${esc(row.payDay??'')}" ${marked?'disabled':''}>일</label>`:''}
+    </div>`;
+}
+function renderLedgerCategoryEditor(){
+  if(!categoryDraft)return;
+  const root=$('ledgerCategoryList'),oldGroupScroll=$('categoryGroupList')?.scrollTop||0,oldChildScroll=$('categoryChildList')?.scrollTop||0;
+  const groups=categoryDraft.groupRows;
+  if(!groups.some(group=>group.id===categoryListGroup)){categoryListGroup=groups[0]?.id||'';categoryListChild='';}
+  const group=categorySelectedGroup(),children=categoryDraft.childRows.filter(child=>child.groupId===categoryListGroup);
+  if(!children.some(child=>child.id===categoryListChild))categoryListChild=children[0]?.id||'';
+  const child=categorySelectedChild();
+  root.innerHTML=`<div class="category-listboxes">
+    <div><h3>대분류 (${groups.filter(g=>!g.deleted).length})</h3><div id="categoryGroupList" class="category-listbox" role="group" aria-label="대분류 목록">${groups.map(row=>categoryRowMarkup(row,'group')).join('')}</div>
+      <div class="category-listbox-actions"><button type="button" id="categoryGroupAdd" aria-label="대분류 추가" title="대분류 추가">+</button><button type="button" class="danger" id="categoryGroupDelete" aria-label="선택한 대분류 삭제 표시" title="선택한 대분류 삭제 표시" ${!group||group.builtin||group.deleted?'disabled':''}>X</button></div></div>
+    <div><h3>소분류 (${children.filter(c=>!c.deleted&&!group?.deleted).length})</h3><div id="categoryChildList" class="category-listbox" role="group" aria-label="선택한 대분류의 소분류 목록">${children.length?children.map(row=>categoryRowMarkup(row,'child',group)).join(''):'<div class="category-empty">등록된 소분류 없음</div>'}</div>
+      <div class="category-listbox-actions"><button type="button" id="categoryChildAdd" aria-label="소분류 추가" title="소분류 추가" ${!group||group.deleted?'disabled':''}>+</button><button type="button" class="danger" id="categoryChildDelete" aria-label="선택한 소분류 삭제 표시" title="선택한 소분류 삭제 표시" ${!child||child.deleted||group?.deleted?'disabled':''}>X</button></div></div>
+    </div>`;
+  $('categoryGroupList').scrollTop=oldGroupScroll;$('categoryChildList').scrollTop=oldChildScroll;
+  $('categoryGroupAdd').onclick=()=>addCategoryDraftRow('group');
+  $('categoryChildAdd').onclick=()=>addCategoryDraftRow('child');
+  $('categoryGroupDelete').onclick=()=>markCategoryDraftRow('group',categoryListGroup,true);
+  $('categoryChildDelete').onclick=()=>markCategoryDraftRow('child',categoryListChild,true);
+  for(const control of root.querySelectorAll('[data-cat-action]')){
+    const {catAction:action,catKind:kind,catId:rowId}=control.dataset;
+    if(action==='select')control.onclick=()=>selectCategoryDraftRow(kind,rowId);
+    else if(action==='rename')control.onclick=()=>startCategoryRename(kind,rowId);
+    else if(action==='undo')control.onclick=()=>markCategoryDraftRow(kind,rowId,false);
+    else if(action==='name'){
+      control.oninput=()=>{categoryDraftRow(kind,rowId).name=control.value;categoryError();};
+      control.onkeydown=event=>{if(event.key==='Enter'&&!event.isComposing){event.preventDefault();categoryEditField=null;renderLedgerCategoryEditor();focusCategoryControl(kind,rowId,'select');}};
+    }else if(action==='payday'){
+      control.oninput=()=>{categoryDraftRow(kind,rowId).payDay=control.value;categoryError();};
+    }
+  }
+}
+function validateCategoryDraft(draft){
+  const activeGroups=draft.groupRows.filter(row=>!row.deleted),groupNames=new Set(),activeIds=new Set();
+  for(const row of activeGroups){
+    const name=row.name.trim();
+    if(!name||name.length>40||obsoleteCategoryName(name))throw Error('대분류 이름을 올바르게 입력해 주세요.');
+    if(groupNames.has(name))throw Error('중복된 대분류 이름이 있습니다: '+name);
+    groupNames.add(name);activeIds.add(row.id);
+  }
+  const childNames=new Map(),activeChildren=draft.childRows.filter(row=>!row.deleted&&activeIds.has(row.groupId));
+  for(const row of activeChildren){
+    const name=row.name.trim(),names=childNames.get(row.groupId)||new Set();
+    if(!name||name.length>40||obsoleteCategoryName(name))throw Error('소분류 이름을 올바르게 입력해 주세요.');
+    if(names.has(name))throw Error('같은 대분류에 중복된 소분류 이름이 있습니다: '+name);
+    names.add(name);childNames.set(row.groupId,names);
+    if(row.groupId==='postpaid'&&(!Number.isInteger(Number(row.payDay))||Number(row.payDay)<1||Number(row.payDay)>31))throw Error(name+'의 다음 달 출금일을 1~31일로 입력해 주세요.');
+  }
+  return {
+    groups:activeGroups.filter(row=>!row.synthetic).map(({deleted,builtin,synthetic,...row})=>({...row,name:row.name.trim()})),
+    children:activeChildren.map(({deleted,...row})=>({...row,name:row.name.trim(),...(row.groupId==='postpaid'?{payDay:Number(row.payDay)}:{})}))
+  };
+}
 function resetLedgerCategoryEditor(){
-  renderLedgerCategoryEditor();
-  $('categoryParent').replaceChildren(new Option('새 대분류','new'),...ledgerCategoryGroups().map(group=>new Option(group.name,group.id)));
-  $('categoryParent').value='new';$('categoryParentName').value='';$('categoryChildName').value='';$('categoryPayDay').value='';
-  updateCategoryEditorFields();
+  categoryDraft=makeCategoryDraft(state);categoryListGroup='';categoryListChild='';categoryEditField=null;categoryError();renderLedgerCategoryEditor();
 }
 $('ledgerSettingsBtn').onclick=()=>{
+  if(!accountReady)return;
   resetLedgerCategoryEditor();
   openProtectedModal('ledgerCategoriesModal');
 };
 $('saveLedgerCategory').onclick=()=>{
-  const parent=$('categoryParent').value,name=$('categoryParentName').value.trim(),childName=$('categoryChildName').value.trim();
-  const payDay=parent==='postpaid'?Number($('categoryPayDay').value):undefined;
-  if(parent==='postpaid'&&(!Number.isInteger(payDay)||payDay<1||payDay>31)){
-    alert('다음 달 출금일을 1일부터 31일 사이로 입력해 주세요.');return;
-  }
-  if(parent==='new'&&(!name||obsoleteCategoryName(name)||ledgerCategoryGroups().some(group=>group.name===name))){
-    alert('사용하지 않은 대분류 이름을 입력해 주세요.');return;
-  }
-  if((childName&&obsoleteCategoryName(childName))||(parent!=='new'&&(!childName||!ledgerCategoryGroups().some(group=>group.id===parent)))){
-    alert('소분류 이름을 입력해 주세요.');return;
-  }
-  const existing=ledgerCategoryChildren().find(child=>child.groupId===parent&&child.name===childName);
-  if(existing&&(!payDay||existing.payDay===payDay)){alert('이미 등록된 소분류입니다.');return;}
-  const previous=JSON.parse(JSON.stringify(state)),groupId=parent==='new'?id():parent;
-  if(parent==='new')(state.settings.ledgerCategoryGroups??=[]).push({id:groupId,name});
-  if(existing)existing.payDay=payDay;
-  else if(childName)(state.settings.ledgerCategoryChildren??=[]).push({id:id(),groupId,name:childName,payDay});
+  if(!categoryDraft||!accountReady||!cloudUser||categoryDraft.owner!==cloudUser.id||categoryDraft.epoch!==accountEpoch)return;
+  if(categoryDraft.base!==categorySourceFingerprint(state)){categoryError('다른 기기에서 카테고리가 변경되었습니다. 창을 닫고 다시 열어 주세요.');return;}
+  let result;
+  try{result=validateCategoryDraft(categoryDraft);}catch(error){categoryError(error.message);return;}
+  if(!confirm('해당 내용을 변경하시겠습니까?\n줄이 그어진 항목은 삭제되며 해당 거래는 기타로 분류됩니다.'))return;
+  const previous=JSON.parse(JSON.stringify(state));
+  state.settings.ledgerCategoryGroups=result.groups;
+  state.settings.ledgerCategoryChildren=result.children;
   if(saveDestructiveChange(previous))closeModal($('ledgerCategoriesModal'));
 };
 
