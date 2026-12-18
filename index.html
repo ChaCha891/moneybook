@@ -158,7 +158,30 @@ button.ghost{color:var(--ink)}
 </style><style>
 @media(max-width:700px){#privateMain .top h1{display:none}}
 .home-card{margin:10px 0}
+
 .home-budget{width:100%;color:var(--ink);text-align:left;font-weight:400}
+.home-credit-summary{display:grid;gap:5px;list-style:none;padding-right:30px;cursor:pointer}
+.home-credit-summary::-webkit-details-marker{display:none}
+.home-credit-summary .home-credit-title{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.home-credit-summary .home-credit-title>strong:first-child{min-width:0;overflow-wrap:anywhere}
+.home-credit-summary .home-credit-amount{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.home-credit-chevron{flex:none;display:inline-block;width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translateY(-2px);margin-right:2px}
+.home-credit-card[open] .home-credit-chevron{transform:rotate(225deg) translateY(-2px)}
+.home-credit-period{font-size:12px;color:var(--muted);line-height:1.45}
+.home-credit-details{margin-top:13px;border-top:1px solid var(--line)}
+.home-credit-group{padding:12px 0 6px;border-bottom:1px solid var(--line)}
+.home-credit-group:last-child{border-bottom:0;padding-bottom:0}
+.home-credit-group-head{display:flex;align-items:start;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:5px}
+.home-credit-group-head strong{min-width:0;overflow-wrap:anywhere}
+.home-credit-group-head b{white-space:nowrap}
+.home-credit-rows{margin-top:8px}
+.home-credit-row{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:8px;align-items:start;padding:9px 0;border-top:1px solid var(--line)}
+.home-credit-date{color:var(--muted);font-size:12px;white-space:nowrap}
+.home-credit-memo{min-width:0;overflow-wrap:anywhere;font-size:13px}
+.home-credit-row b{white-space:nowrap;font-size:13px}
+.home-credit-empty{margin:8px 0;font-size:12px;color:var(--muted)}
+@media(max-width:400px){.home-credit-row{grid-template-columns:59px minmax(0,1fr) auto;gap:6px}.home-credit-date,.home-credit-row b{font-size:12px}.home-credit-summary .home-credit-title{gap:5px}}
+
 .budget-progress{display:block;height:9px;background:var(--soft);margin:8px 0}
 .budget-progress>span{background:var(--blue)}
 .budget-progress.yellow>span{background:var(--blue);background:color-mix(in srgb,var(--blue) 30%,#eab308)}
@@ -273,6 +296,7 @@ html[data-night=true] .calendar-day.saturday .calendar-day-heading,html[data-nig
 .home-card-slot{position:relative;display:flow-root}
 .home-card-slot>.home-card{margin:6px 0}
 .home-card-slot>.home-card:not(.home-budget),.home-card-slot>.home-budget{padding-right:42px}
+.home-card-slot>.home-card.home-credit-card{padding-right:12px}
 .home-card-grip{position:absolute;top:10px;right:7px;z-index:1;display:grid;place-items:center;width:32px;height:36px;padding:0;background:transparent;color:var(--muted);font-size:22px;cursor:grab;touch-action:none;user-select:none}
 .home-card-slot.home-card-dragging{opacity:.68;outline:2px solid var(--blue);border-radius:16px;cursor:grabbing;user-select:none}
 .home-card-slot.home-card-dragging .home-card-grip{cursor:grabbing}
@@ -581,6 +605,63 @@ function creditDueDate(month,day){
   const [year,index]=month.split('-').map(Number);
   return month+'-'+String(Math.min(day,new Date(year,index,0).getDate())).padStart(2,'0');
 }
+
+function currentCreditUsagePeriod(card,today=statsDate(new Date())){
+  const month=today.slice(0,7),raw=Number(card?.cutoffDay),cutoff=Number.isInteger(raw)&&raw>=1&&raw<=31?raw:31;
+  const endMonth=today<=creditDueDate(month,cutoff)?month:monthAdd(month,1);
+  const previousEnd=creditDueDate(monthAdd(endMonth,-1),cutoff);
+  const [year,m,day]=previousEnd.split('-').map(Number);
+  const start=statsDate(new Date(year,m-1,day+1)),end=creditDueDate(endMonth,cutoff);
+  return {start,end};
+}
+function homeCreditUsageReport(today=statsDate(new Date()),profile=state){
+  const cards=(Array.isArray(profile.paymentMethods)?profile.paymentMethods:[]).filter(card=>card.type==='credit');
+  const groups=new Map();
+  for(const card of cards)groups.set('id:'+card.id,{name:card.name||'신용카드',...currentCreditUsagePeriod(card,today),amount:0,entries:[]});
+  for(const entry of profile.ledgerEntries||[]){
+    if(entry.type!=='expense'||entry.method!=='credit'||!/^\d{4}-\d{2}-\d{2}$/.test(entry.date||'')||entry.date>today)continue;
+    const amount=nonneg(entry.amount);
+    if(!amount)continue;
+    const key=entry.paymentMethodId?'id:'+entry.paymentMethodId:'name:'+(entry.paymentMethodName||'');
+    let group=groups.get(key);
+    if(!group){
+      const period=currentCreditUsagePeriod(null,today);
+      if(entry.date<period.start||entry.date>period.end)continue;
+      group={name:entry.paymentMethodName||'미지정 신용카드',...period,amount:0,entries:[]};
+      groups.set(key,group);
+    }
+    if(entry.date<group.start||entry.date>group.end)continue;
+    group.entries.push(entry);group.amount+=amount;
+  }
+  const rows=[...groups.values()];
+  for(const group of rows)group.entries.sort((a,b)=>b.date.localeCompare(a.date));
+  return {groups:rows,total:rows.reduce((sum,group)=>sum+group.amount,0),count:rows.reduce((sum,group)=>sum+group.entries.length,0)};
+}
+function homeCreditDateLabel(date,includeYear=false){
+  const [y,m,d]=date.split('-').map(Number);
+  return (includeYear?y+'년 ':'')+m+'월 '+d+'일';
+}
+function homeCreditRangeLabel(start,end){
+  const crossYear=start.slice(0,4)!==end.slice(0,4);
+  return homeCreditDateLabel(start,crossYear)+' ~ '+homeCreditDateLabel(end,crossYear);
+}
+let homeCreditExpanded=false;
+function homeCreditCardMarkup(label,report){
+  const {groups,total,count}=report;
+  const onePeriod=groups.length>0&&groups.every(group=>group.start===groups[0].start&&group.end===groups[0].end);
+  const periodLabel=onePeriod?homeCreditRangeLabel(groups[0].start,groups[0].end)+' · '+count+'건':
+    groups.length?'카드별 청구 기간 기준 · '+count+'건':'신용카드 사용 내역 없음';
+  const detail=groups.length?groups.map(group=>`<div class="home-credit-group">
+    <div class="home-credit-group-head"><strong>${esc(group.name)}</strong><b>${won(group.amount)}</b></div>
+    <div class="home-credit-period">${homeCreditRangeLabel(group.start,group.end)} · ${group.entries.length}건</div>
+    <div class="home-credit-rows">${group.entries.length?group.entries.map(entry=>`<div class="home-credit-row">
+      <span class="home-credit-date">${homeCreditDateLabel(entry.date)}</span><span class="home-credit-memo">${esc(String(entry.memo??'').trim()||String(entry.categoryName??'').trim()||'내용 미입력')}</span><b>${won(entry.amount)}</b></div>`).join(''):'<p class="home-credit-empty">이 기간에 사용한 내역이 없습니다.</p>'}</div>
+    </div>`).join(''):'<p class="home-credit-empty">등록된 신용카드 사용 내역이 없습니다.</p>';
+  return `<details class="panel home-card home-credit-card" id="homeCreditUsage" ${homeCreditExpanded?'open':''}>
+    <summary class="home-credit-summary"><span class="home-credit-title"><strong>${esc(label)}</strong><span class="home-credit-amount"><strong>${won(total)}</strong><span class="home-credit-chevron" aria-hidden="true"></span></span></span><span class="home-credit-period">${periodLabel}</span></summary>
+    <div class="home-credit-details">${detail}</div>
+    </details>`;
+}
 function creditScheduledMonth(entry,card,latest){
   const original=creditMonthFor(entry);
   if(!latest||!creditRegisteredAfter(entry,latest))return original;
@@ -753,13 +834,13 @@ function readHomeDisplay(){
   const saved=state.settings.homeDisplay;
   return Array.isArray(saved)?saved.filter(x=>x&&typeof x.id==='string').map(x=>({...x})):homeDisplayDefaults.map(id=>({id,enabled:false}));
 }
-function homeDisplayOptions(){
-  const month=todayMonth(),budget=currentBudget(month),ledger=ledgerSums(month);
+function homeDisplayOptions(creditReport=homeCreditUsageReport()){
+  const month=todayMonth();
   const options=[
     ['emergency','비상금',emergencySaved()],
     ['fixed','고정비',fixedRemaining(month)],
     ['living','생활비',livingBudget(month)-homeLivingSpent()],
-    ['credit','이번 달 신용카드 사용액',ledger.credit]
+    ['credit','이번 달 신용카드 사용액',creditReport.total]
   ];
   for(const item of state.items){
     const actual=Object.values(state.itemPayments[item.id]||{}).reduce((sum,record)=>sum+nonneg(record.actual),0);
@@ -958,6 +1039,8 @@ function homeCardContent(id,label,content){
 }
 function renderHome(){
   if(homeDrag?.active&&accountReady)return;
+  const priorCredit=$('homeCreditUsage');
+  if(priorCredit&&accountReady)homeCreditExpanded=priorCredit.open;
   const p=projection(todayMonth()), enabled=new Set(readHomeDisplay().filter(x=>x.enabled).map(x=>x.id));
   $('balanceValue').textContent=formatSigned(state.settings.balance);
   $('expectedValue').textContent=p?formatSigned(p.closing):'계획 시작 전';
@@ -966,12 +1049,14 @@ function renderHome(){
   const emergency=$('homeEmergency');
   $('homeExtras').append(emergency);
   emergency.hidden=!enabled.has('emergency');
-  const options=homeDisplayOptions().filter(([id])=>enabled.has(id));
+  const creditReport=homeCreditUsageReport();
+  const options=homeDisplayOptions(creditReport).filter(([id])=>enabled.has(id));
   const rows=orderHomeCards([...options.filter(([id])=>id!=='emergency'),...options.filter(([id])=>id==='emergency')],state.settings.homeCardOrder);
   const month=todayMonth();
   $('homeExtraRows').innerHTML=rows.map(([id,label,amount])=>homeCardContent(id,label,makeCard(id,label,amount))).join('');
   function makeCard(id,label,amount){
     if(id==='emergency')return '';
+    if(id==='credit')return homeCreditCardMarkup(label,creditReport);
 
     if(id==='fixed'||id==='living'){
       const total=id==='fixed'?fixedTotal():livingBudget(month),used=id==='fixed'?fixedPaidTotal(month):homeLivingSpent();
@@ -993,6 +1078,8 @@ function renderHome(){
   const emergencySlot=homeCardNodes().find(card=>card.dataset.homeCard==='emergency');
   if(emergencySlot)emergencySlot.append(emergency);
   $('homeExtraRows').querySelectorAll('[data-home-budget]').forEach(button=>button.onclick=button.dataset.homeBudget==='fixed'?openHomeFixed:openLivingBudget);
+  const creditCard=$('homeCreditUsage');
+  if(creditCard)creditCard.ontoggle=()=>{if(creditCard.isConnected)homeCreditExpanded=creditCard.open;};
   $('homeExtras').hidden=!rows.length;
 }
 function render(){
@@ -1226,7 +1313,7 @@ async function setCloudUser(user){
  if(!user&&!cloudUser&&$("syncStatus").textContent.startsWith("로그인 연결 끊김"))return;
  const sessionLost=Boolean(!user&&cloudUser&&!explicitSignOut);if(user)explicitSignOut=false;
  closeModal($('autoInboxModal'));$('autoInboxRows').replaceChildren();$('autoInboxStatus').textContent='';
- accountEpoch++;deferredConflictRevision=null;clearTimeout(cloudTimer);gate(false);cloudUser=user||null;cloudUserId=user?.id||null;cloudRevision=0;cloudDirty=false;cloudLinkDecisionPending=false;cloudUploadBlocked=false;cloudPriorUserId=null;
+ accountEpoch++;homeCreditExpanded=false;if($('homeCreditUsage'))$('homeCreditUsage').open=false;deferredConflictRevision=null;clearTimeout(cloudTimer);gate(false);cloudUser=user||null;cloudUserId=user?.id||null;cloudRevision=0;cloudDirty=false;cloudLinkDecisionPending=false;cloudUploadBlocked=false;cloudPriorUserId=null;
  state=makeDefault();state.allowanceOverrides={};state.fixedDetails=[];state.fixedPayments={};state.ledgerEntries=[];state.creditPayments={};state.budgetCategories=[];state.emergencyOverrides={};state.emergencyTransfers=[];ensureTransportCategory(state);chosenItemMonths={};editingId=null;receiptDraft=null;
  if(user)authMode(false);$('authForms').hidden=Boolean(user);$('accountName').value=user?.user_metadata?.full_name||'';$('syncSignedOut').style.display=user?'none':'flex';$('syncSignedIn').style.display=user?'flex':'none';$('syncAccount').textContent=user?.email||'';$('gateMessage').textContent=user?'계정 데이터 확인 중…':'이메일로 로그인해 주세요.';
  if(!user){hideStartup();syncStatus(sessionLost?'로그인 연결 끊김 · 다시 로그인해 주세요.':'로그인 필요');return;}
