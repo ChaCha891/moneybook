@@ -166,7 +166,7 @@ button.ghost{color:var(--ink)}
 .home-credit-summary .home-credit-title>strong:first-child{min-width:0;overflow-wrap:anywhere}
 .home-credit-summary .home-credit-amount{display:flex;align-items:center;gap:8px;white-space:nowrap}
 .home-credit-chevron{flex:none;display:inline-block;width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translateY(-2px);margin-right:2px}
-.home-credit-card[open] .home-credit-chevron{transform:rotate(225deg) translateY(-2px)}
+.home-credit-card:has(#homeCreditUsage[open]) .home-credit-chevron{transform:rotate(225deg) translateY(-2px)}
 .home-credit-period{font-size:12px;color:var(--muted);line-height:1.45}
 .home-credit-details{margin-top:13px;border-top:1px solid var(--line)}
 .home-credit-group{padding:12px 0 6px;border-bottom:1px solid var(--line)}
@@ -300,10 +300,16 @@ html[data-night=true] .calendar-day.saturday .calendar-day-heading,html[data-nig
 .home-card-grip{position:absolute;top:10px;right:7px;z-index:1;display:grid;place-items:center;width:32px;height:36px;padding:0;background:transparent;color:var(--muted);font-size:22px;cursor:grab;touch-action:none;user-select:none}
 .home-card-slot.home-card-dragging{opacity:.68;outline:2px solid var(--blue);border-radius:16px;cursor:grabbing;user-select:none}
 .home-card-slot.home-card-dragging .home-card-grip{cursor:grabbing}
-</style><style>.vvip-badge{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:999px;background:#fff0c2;color:#694600;font-size:.74em;font-weight:750;vertical-align:middle}</style></head>
+</style><style>.vvip-badge{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:999px;background:#fff0c2;color:#694600;font-size:.74em;font-weight:750;vertical-align:middle}</style><style>
+.pm-date-line{display:flex;gap:8px;align-items:center;margin-bottom:8px}.pm-date-line button{flex:0 0 auto;display:grid;place-items:center;padding:10px 13px}.day-unit{position:relative;flex:1;min-width:0}.day-unit input{padding-right:34px;margin:0;width:100%}.day-unit span{position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--muted)}.pm-range{background:var(--light);padding:10px;border:1px solid var(--line);border-radius:10px;margin:6px 0 10px}.pm-range[hidden]{display:none!important}.pm-range-preview{display:block;margin-bottom:8px}
+.credit-settlement-section{padding:10px 0 0;border-top:1px solid var(--line);margin-top:8px}.credit-pay-card{border:1px solid var(--line);border-radius:11px;overflow:hidden}.credit-pay-card .credit-pay-group{border:0;border-radius:0}.credit-pay-card .credit-settle-all{padding:9px 10px;background:var(--light)}.credit-settlement{display:grid;gap:9px}.credit-pay-group,.credit-history{border:1px solid var(--line);border-radius:11px;padding:10px;min-width:0}.credit-pay-group summary,.credit-history summary{cursor:pointer;min-width:0}.credit-pay-group summary .line{gap:8px;overflow-wrap:anywhere}.credit-pay-group summary small{display:block;color:var(--muted);margin-top:4px}.credit-pay-row,.credit-select-row,.credit-edit-row{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--line);min-width:0}.credit-pay-row label,.credit-select-row label,.credit-settle-all,.credit-edit-row,.sb-check{display:flex;align-items:center;gap:7px;margin:0;min-width:0;color:var(--ink);font-size:13px}.credit-pay-row label{flex:1;overflow-wrap:anywhere}.credit-pay-row label span{min-width:0}.credit-pay-row small{display:block;color:var(--muted)}.credit-pay-row b,.credit-edit-row b{white-space:nowrap}.credit-pay-row button,.credit-select-row button{padding:8px;flex-shrink:0}.credit-settle-all{border-top:1px solid var(--line);padding-top:8px}.credit-paid{padding:10px;border-radius:8px;margin-top:8px}.credit-paid small{display:block;color:var(--muted);margin:5px 0}.credit-paid .actions{flex-wrap:wrap}.credit-settlement input[type="checkbox"],.credit-edit-row input[type="checkbox"],.sb-check input[type="checkbox"]{width:19px;height:19px;flex:0 0 19px;margin:0;accent-color:var(--blue)}
+.calendar-repayment{font-size:10px;color:var(--blue);font-weight:700;line-height:1.1;white-space:nowrap}
+.spending-budget-editor{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}.spending-budget-editor .fields{gap:8px}.spending-budget-editor .sb-check{margin:12px 0}.sb-preview{padding:6px 0;font-size:13px}.spending-budget-editor select{max-width:100%}
+@media(max-width:420px){.credit-pay-row{gap:5px}.credit-pay-row label{gap:4px}.credit-pay-row b{font-size:12px}.credit-pay-row button{padding:7px 5px;font-size:12px}.credit-pay-row strong{font-size:12px}}
+</style></head>
 <body><div id="startupScreen" role="status" aria-label="가계부를 불러오는 중">
 <img src="./icon-192.png" width="112" height="112" alt=""><p aria-hidden="true">가계부를 불러오는중<span class="loader-dots"><span>.</span><span>.</span><span>.</span></span></p></div><section id="accountGate" class="wrap"><h1>트리머니가계부</h1><p id="gateMessage">로그인 확인 중…</p><div id="gateMount"></div></section><main class="wrap" id="privateMain" hidden>
-<header class="top"><div><h1>트리머니가계부</h1><p id="accountGreeting" role="status" aria-live="polite">로그인 확인 중…</p><p id="saveStatus" role="status" aria-live="polite" style="font-size:12px;margin:4px 0 0" hidden></p></div><div class="actions header-actions"><button class="secondary header-page-action" id="homeSettingsBtn" type="button" aria-label="홈 화면 설정"><svg class="ui-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button class="secondary header-page-action" hidden id="ledgerSettingsBtn" aria-label="가계부 카테고리 지정"><svg class="ui-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13 12 21 3 12V4h8l9 9ZM7 8h.01"/></svg></button><div class="utility-menu"><button class="secondary" id="utilityToggle" aria-expanded="false" aria-controls="utilityPanel" aria-label="메뉴">☰</button><div id="utilityPanel" hidden><button class="secondary" id="settingsBtn">설정</button><button class="secondary" id="accountBtn">계정 / 로그아웃</button><button class="secondary" id="paymentMethodsBtn">카드 · 계좌 관리</button><button class="secondary" id="helpBtn">도움말</button><button class="secondary" id="themeBtn">배경색 및 테마 설정</button></div></div></div></header>
+<header class="top"><div><h1>트리머니가계부</h1><p id="accountGreeting" role="status" aria-live="polite">로그인 확인 중…</p><p id="saveStatus" role="status" aria-live="polite" style="font-size:12px;margin:4px 0 0" hidden></p></div><div class="actions header-actions"><button class="secondary header-page-action" id="homeSettingsBtn" type="button" aria-label="홈 화면 설정"><svg class="ui-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button class="secondary header-page-action" hidden id="ledgerSettingsBtn" aria-label="가계부 카테고리 지정"><svg class="ui-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13 12 21 3 12V4h8l9 9ZM7 8h.01"/></svg></button><div class="utility-menu"><button class="secondary" id="utilityToggle" aria-expanded="false" aria-controls="utilityPanel" aria-label="메뉴">☰</button><div id="utilityPanel" hidden><button class="secondary" id="settingsBtn">설정</button><button class="secondary" id="accountBtn">계정 / 로그아웃</button><button class="secondary" id="paymentMethodsBtn">카드 · 계좌 관리</button><button class="secondary" id="spendingBudgetsBtn">월별 지출예산</button><button class="secondary" id="helpBtn">도움말</button><button class="secondary" id="themeBtn">배경색 및 테마 설정</button></div></div></div></header>
 <nav class="tabs bottom-tabs" aria-label="주 메뉴"><button id="homeTab" class="active"><svg class="ui-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5M5.5 9v11h4v-5h5v5h4V9"/></svg><span>홈</span></button><button id="assetTab"><svg class="ui-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M7 7V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v2M4 7v12a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V7M4 12h16m-10 0v2h4v-2"/></svg><span>예산 관리</span></button><button id="ledgerTab"><svg class="ui-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v17H6a2 2 0 0 1-2-2V5Zm0 13a2 2 0 0 1 2-2h13M8 7h7m-7 4h7"/></svg><span>가계부</span></button><button id="statsTab"><svg class="ui-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16M7 16v-5m5 5V5m5 11V8"/></svg><span>통계</span></button><button id="treeTab"><svg class="ui-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-9m0 3c-4 0-7-2.5-7-7 4.5 0 7 2 7 7Zm0-3c0-5 2.5-8 7-8 0 5-2.6 8-7 8ZM8 22h8"/></svg><span>트리머니</span></button></nav>
 <section id="homePage" aria-label="홈">
 <div class="panel home-summary">
@@ -349,6 +355,8 @@ html[data-night=true] .calendar-day.saturday .calendar-day-heading,html[data-nig
 <div class="modal" id="homeFixedEditModal"><div class="dialog" aria-labelledby="homeFixedEditTitle"><div class="dialog-head"><h2 id="homeFixedEditTitle">고정비 세부항목</h2><footer><button class="secondary" data-close="homeFixedEditModal">닫기</button><button id="saveHomeFixed">저장</button></footer></div><div class="dialog-body"><div class="field full"><label>고정비 세부항목</label><div id="fixedRows" class="fixed-editor"></div><button class="secondary" type="button" id="addFixedBtn">+ 고정비 추가</button><div class="fixed-total"><span>총 고정비</span><strong id="fixedTotalPreview">0원</strong></div></div></div></div></div>
 <div class="modal" id="livingModal"><div class="dialog" aria-labelledby="livingModalTitle"><div class="dialog-head"><h2 id="livingModalTitle">생활비</h2><footer><button class="secondary" data-close="livingModal">닫기</button><button id="saveLivingBudget">저장</button></footer></div><div class="dialog-body"><div class="field"><label for="livingBudget">이번 달 생활비 예산</label><input id="livingBudget" inputmode="numeric" data-money-input></div>
 <div class="fields living-dates"><div class="field"><label for="livingFrom">집계 시작일</label><input id="livingFrom" type="date"></div><div class="field"><label for="livingTo">집계 종료일</label><input id="livingTo" type="date"></div></div><button class="secondary" id="livingThisMonth">이번 달로 설정</button></div></div></div>
+<div class="modal" id="spendingBudgetsModal"><div class="dialog" aria-labelledby="spendingBudgetsTitle"><div class="dialog-head"><h2 id="spendingBudgetsTitle">월별 지출예산</h2><footer><button class="secondary" data-close="spendingBudgetsModal">닫기</button><button id="spendingBudgetsSave">저장</button></footer></div><div class="dialog-body"><p class="muted">월별로 정한 금액과 가계부 사용액을 비교합니다. 카테고리와 지정 결제수단이 모두 일치하는 지출을 집계합니다.</p><div id="spendingBudgetRows"></div><button class="secondary" id="spendingBudgetAdd" type="button">+ 예산 추가</button></div></div></div>
+<div class="modal" id="creditSettleModal"><div class="dialog" aria-labelledby="creditSettleTitle"><div class="dialog-head"><h2 id="creditSettleTitle">신용카드 상환 확인</h2><footer><button class="secondary" data-close="creditSettleModal">닫기</button><button id="creditSettleSave">저장</button></footer></div><div class="dialog-body"><label>상환일<input id="creditSettleDate" type="date"></label><label>내역 이름<input id="creditSettleMemo" maxlength="120"></label><label>출금 계좌<select id="creditSettleAccount"></select></label><div id="creditSettleRows"></div><div class="line"><strong>총 상환액</strong><strong id="creditSettleAmount">0원</strong></div><p class="muted">실제 잔액에서 차감되며 사용 내역은 통계에서 중복 집계되지 않습니다.</p></div></div></div>
 <div class="modal" id="settingsModal"><div class="dialog" aria-labelledby="settingsTitle"><div class="dialog-head"><h2 id="settingsTitle">설정</h2><footer><button class="secondary" data-close="settingsModal">닫기</button></footer></div><div class="dialog-body settings-actions"><button class="secondary" id="exportBtn">백업 파일 저장</button><button class="secondary" id="importBtn">백업 불러오기</button><input id="importFile" class="visually-hidden" type="file" accept="application/json,.json"><button class="secondary" id="categoryRulesBtn">자동 분류 규칙</button><button class="secondary" id="autoInboxBtn">자동입력 대기 거래</button></div></div></div>
 <div class="modal" id="homeSettingsModal"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="homeSettingsTitle"><div class="dialog-head"><h2 id="homeSettingsTitle">홈 화면 설정</h2><footer><button class="secondary" data-close="homeSettingsModal">닫기</button><button id="saveHomeSettings">저장</button></footer></div><div class="dialog-body"><section class="home-settings"><h3>홈 화면 표시</h3><div id="homeDisplaySettings"></div>
 <div class="actions"><select id="homeDisplayChoices" aria-label="홈에 추가할 항목"></select><button class="secondary" id="homeDisplayAdd" type="button">+ 추가</button></div></section></div></div></div><div class="modal" id="receiptModal"><div class="dialog"><div class="dialog-head"><h2 id="receiptTitle">입금 확인</h2><footer><button class="secondary" data-close="receiptModal">취소</button><button id="saveReceiptBtn">저장</button></footer></div><div class="dialog-body"><p class="muted" id="receiptExplanation"></p><div class="actions" id="receiptModes"><label><input type="radio" name="receiptMode" value="paid" checked> 차액없음</label><label><input type="radio" name="receiptMode" value="short"> 차액 발생</label></div><div class="fields"><div class="field"><label for="receiptDate">실제 입출금일</label><input type="date" id="receiptDate"></div><div class="field" id="receiptActualWrap"><label for="receiptActual">실제 입금·납부한 금액</label><input id="receiptActual" type="text" inputmode="numeric" data-money-input></div><div class="field full" id="receiptPolicyWrap"><label>부족한 금액 처리</label><label style="font-weight:400"><input type="radio" name="receiptPolicy" value="extend" checked style="width:auto"> 마지막 예정 월 뒤로 상환일 연장</label><label style="font-weight:400"><input type="radio" name="receiptPolicy" value="within" style="width:auto"> 원래 완료 월까지 남은 달에 나누어 추가</label><small id="receiptPolicyHint"></small></div></div><div class="preview" id="receiptPreview"></div><div class="error" id="receiptError" role="alert"></div></div></div></div>
@@ -365,7 +373,7 @@ html[data-night=true] .calendar-day.saturday .calendar-day-heading,html[data-nig
 <div class="field full" id="customWrap"><label for="iCustom">월별 금액 (한 줄에 한 달씩)</label><textarea id="iCustom" rows="4" placeholder="YYYY-MM: 금액&#10;한 줄에 한 달씩 입력"></textarea><small>합계가 남은 금액과 같아야 합니다.</small></div>
 <div class="field full"><label for="iNote">메모 (선택)</label><input id="iNote" maxlength="200"></div>
 </div><div class="preview" id="itemPreview"></div><div class="error" id="itemError" role="alert"></div></div></div></div>
-<div class="modal" id="autoInboxModal"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="autoInboxTitle"><div class="dialog-head"><h2 id="autoInboxTitle">자동입력 대기 거래</h2><footer><button class="secondary" data-close="autoInboxModal">닫기</button></footer></div><p id="autoInboxStatus" role="status"></p><div id="autoInboxRows"></div></div></div><div class="modal" id="categoryRulesModal"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="categoryRulesTitle"><div class="dialog-head"><h2 id="categoryRulesTitle">자동 분류 규칙</h2><footer><button class="secondary" data-close="categoryRulesModal">취소</button><button id="categoryRulesSave">저장</button></footer></div><div class="dialog-body"><p class="muted">가맹점 키워드와 생활예산을 연결합니다. 카드번호 등 개인정보는 입력하지 마세요. 실제 자동입력은 검증 후 활성화됩니다.</p><div id="categoryRulesRows"></div><button class="secondary" id="categoryRulesAdd">+ 규칙 추가</button></div></div></div><div class="modal" id="paymentMethodsModal"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="paymentMethodsTitle"><div class="dialog-head"><h2 id="paymentMethodsTitle">카드 · 계좌 관리</h2><footer><button class="secondary" data-close="paymentMethodsModal">취소</button><button id="paymentMethodsSave">저장</button></footer></div><div class="dialog-body"><p class="muted">사용하는 카드와 계좌를 등록하세요. 현재는 이름과 종류만 관리하며 기존 잔액 및 거래 계산에는 영향을 주지 않습니다. 카드번호나 계좌번호는 입력하지 마세요.</p><div id="paymentMethodsRows"></div><button class="secondary" id="paymentMethodsAdd">+ 결제수단 추가</button></div></div></div><div class="modal" id="themeModal"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="themeTitle"><div class="dialog-head"><h2 id="themeTitle">배경색 및 테마 설정</h2><footer><button class="secondary" id="themeClose">닫기</button><button id="themeSave">저장</button></footer></div><div class="dialog-body theme-form"><div id="themePresets" class="theme-grid"></div><label>사용자 지정 배경색<input type="color" id="themeCustom" value="#f4f7fb"></label><label>화면 모드<select id="themeMode"><option value="light">라이트</option><option value="dark">다크</option><option value="sun">일출·일몰 자동</option><option value="time">시간 지정 자동</option></select></label><div id="themeSunFields" hidden><label>지역<select id="themeRegion"><option value="35.54,129.31">울산</option><option value="37.57,126.98">서울</option><option value="35.18,129.08">부산</option><option value="35.87,128.60">대구</option><option value="35.16,126.85">광주</option><option value="36.35,127.38">대전</option><option value="33.50,126.53">제주</option><option value="37.46,126.70">인천</option><option value="37.88,127.73">춘천</option></select></label><small>선택 지역의 태양 위치를 기기에서 계산합니다. 위치 권한은 필요하지 않습니다.</small></div><div id="themeTimeFields" hidden><label>야간 시작<input type="time" id="themeStart" value="19:00"></label><label>야간 종료<input type="time" id="themeEnd" value="07:00"></label></div><p class="muted" id="themeStatus"></p><small>테마는 이 브라우저에 저장됩니다. 금융 데이터에는 영향을 주지 않습니다.</small></div></div></div><div class="modal" id="helpModal"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="helpTitle"><div class="dialog-head"><h2 id="helpTitle">가계부 도움말</h2><footer><button class="secondary" data-close="helpModal">닫기</button></footer></div><div class="dialog-body">
+<div class="modal" id="autoInboxModal"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="autoInboxTitle"><div class="dialog-head"><h2 id="autoInboxTitle">자동입력 대기 거래</h2><footer><button class="secondary" data-close="autoInboxModal">닫기</button></footer></div><p id="autoInboxStatus" role="status"></p><div id="autoInboxRows"></div></div></div><div class="modal" id="categoryRulesModal"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="categoryRulesTitle"><div class="dialog-head"><h2 id="categoryRulesTitle">자동 분류 규칙</h2><footer><button class="secondary" data-close="categoryRulesModal">취소</button><button id="categoryRulesSave">저장</button></footer></div><div class="dialog-body"><p class="muted">가맹점 키워드와 생활예산을 연결합니다. 카드번호 등 개인정보는 입력하지 마세요. 실제 자동입력은 검증 후 활성화됩니다.</p><div id="categoryRulesRows"></div><button class="secondary" id="categoryRulesAdd">+ 규칙 추가</button></div></div></div><div class="modal" id="paymentMethodsModal"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="paymentMethodsTitle"><div class="dialog-head"><h2 id="paymentMethodsTitle">카드 · 계좌 관리</h2><footer><button class="secondary" data-close="paymentMethodsModal">취소</button><button id="paymentMethodsSave">저장</button></footer></div><div class="dialog-body"><p class="muted">사용하는 카드와 계좌를 등록하세요. 신용카드는 청구 마감일 또는 직접 지정한 기간을 기준으로 상환 예정 금액을 계산합니다. 카드번호나 계좌번호는 입력하지 마세요.</p><div id="paymentMethodsRows"></div><button class="secondary" id="paymentMethodsAdd">+ 결제수단 추가</button></div></div></div><div class="modal" id="themeModal"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="themeTitle"><div class="dialog-head"><h2 id="themeTitle">배경색 및 테마 설정</h2><footer><button class="secondary" id="themeClose">닫기</button><button id="themeSave">저장</button></footer></div><div class="dialog-body theme-form"><div id="themePresets" class="theme-grid"></div><label>사용자 지정 배경색<input type="color" id="themeCustom" value="#f4f7fb"></label><label>화면 모드<select id="themeMode"><option value="light">라이트</option><option value="dark">다크</option><option value="sun">일출·일몰 자동</option><option value="time">시간 지정 자동</option></select></label><div id="themeSunFields" hidden><label>지역<select id="themeRegion"><option value="35.54,129.31">울산</option><option value="37.57,126.98">서울</option><option value="35.18,129.08">부산</option><option value="35.87,128.60">대구</option><option value="35.16,126.85">광주</option><option value="36.35,127.38">대전</option><option value="33.50,126.53">제주</option><option value="37.46,126.70">인천</option><option value="37.88,127.73">춘천</option></select></label><small>선택 지역의 태양 위치를 기기에서 계산합니다. 위치 권한은 필요하지 않습니다.</small></div><div id="themeTimeFields" hidden><label>야간 시작<input type="time" id="themeStart" value="19:00"></label><label>야간 종료<input type="time" id="themeEnd" value="07:00"></label></div><p class="muted" id="themeStatus"></p><small>테마는 이 브라우저에 저장됩니다. 금융 데이터에는 영향을 주지 않습니다.</small></div></div></div><div class="modal" id="helpModal"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="helpTitle"><div class="dialog-head"><h2 id="helpTitle">가계부 도움말</h2><footer><button class="secondary" data-close="helpModal">닫기</button></footer></div><div class="dialog-body">
 <details class="help-section" open><summary>홈과 생활비</summary><p>홈 오른쪽 위 +에서 표시할 카드를 고르세요. 고정비 카드를 누르면 항목을 추가하고 납부를 체크할 수 있습니다. 생활비 카드에서 예산과 집계 시작일·종료일을 설정하세요. 이 기간에 가계부의 생활비 대분류와 소분류에 입력한 지출이 집계됩니다.</p></details>
 <details class="help-section"><summary>가계부와 카테고리</summary><p>달력에서 빈 날짜를 누르면 거래 입력이 열립니다. 기록이 있는 날짜를 누르면 아래에 내역이 펼쳐지고, 한 번 더 누르면 상세창이 열립니다. 설정 메뉴 옆 아이콘에서 카테고리를 만들거나 삭제할 수 있습니다. 후불 카드 소분류에는 다음 달 출금일을 지정할 수 있습니다.</p></details>
 <details class="help-section"><summary>월별 예산과 입출금 예정 항목</summary><p>월별 예산을 한 번 누르면 수입·지출 합계, 두 번 누르면 상세 예산이 나옵니다. 입출금 예정 항목에서 체크 버튼으로 실제 입출금을 반영하면 가계부에 기록됩니다. 진행 상황을 홈에 표시하려면 홈 오른쪽 위 +에서 해당 항목을 추가하세요.</p></details>
@@ -582,8 +590,14 @@ function ledgerMonthEntries(key){return (state.ledgerEntries||[]).filter(x=>x.da
 function allowanceDebitSpent(key){return ledgerMonthEntries(key).filter(x=>x.type==='expense'&&x.method==='debit'&&(budgetTrackingId(x)==='allowance')).reduce((sum,x)=>sum+nonneg(x.amount),0)}
 function ledgerSums(key){let rows=ledgerMonthEntries(key);return {debit:rows.filter(x=>x.type==='expense'&&x.method==='debit').reduce((n,x)=>n+nonneg(x.amount),0),credit:rows.filter(x=>x.type==='expense'&&x.method==='credit').reduce((n,x)=>n+nonneg(x.amount),0),income:rows.filter(x=>x.type==='income').reduce((n,x)=>n+nonneg(x.amount),0)}}
 function creditDue(key){return creditGroups(key).reduce((sum,group)=>sum+group.amount,0);}
-function creditMonthFor(entry){return entry.creditBillingMonth||monthAdd(entry.date.slice(0,7),1);}
-function newCreditMonth(date,card){const month=date.slice(0,7),day=Number(date.slice(8,10));return monthAdd(month,Number.isInteger(card?.cutoffDay)&&day>card.cutoffDay?2:1);}
+function storedCreditMonth(entry){return entry.creditBillingMonth||monthAdd(entry.date.slice(0,7),1);}
+function matchingCreditRange(date,card){const r=card?.billingRange;return r?.start&&r?.end&&date>=r.start&&date<=r.end?r:null;}
+function creditMonthFor(entry,profile=state){
+  const card=(profile.paymentMethods||[]).find(c=>c.id===entry.paymentMethodId&&c.type==='credit');
+  const range=matchingCreditRange(entry.date,card);
+  return range?monthAdd(range.end.slice(0,7),1):card?newCreditMonth(entry.date,{...card,billingRange:null}):storedCreditMonth(entry);
+}
+function newCreditMonth(date,card){const month=date.slice(0,7),day=Number(date.slice(8,10));const range=matchingCreditRange(date,card);return range?monthAdd(range.end.slice(0,7),1):monthAdd(month,Number.isInteger(card?.cutoffDay)&&day>card.cutoffDay?2:1);}
 function cardSettlementHistory(cardId,profile=state){
   return Object.entries(profile.cardCreditPayments||{}).flatMap(([month,rows])=>rows.filter(row=>row.id===cardId).map(row=>({...row,month}))).sort((a,b)=>a.month.localeCompare(b.month)||String(a.paidAt||'').localeCompare(String(b.paidAt||'')));
 }
@@ -594,7 +608,7 @@ function creditRegisteredAfter(entry,record){
   return entry.date>statsDate(new Date(record.paidAt));
 }
 function creditEntryPaid(entry,profile=state,history=cardSettlementHistory(entry.paymentMethodId||'',profile)){
-  const month=creditMonthFor(entry);
+  const month=storedCreditMonth(entry);
   const legacy=profile.creditPayments?.[month];
   if(legacy&&!creditRegisteredAfter(entry,legacy))return true;
   return history.some(record=>
@@ -607,6 +621,7 @@ function creditDueDate(month,day){
 }
 
 function currentCreditUsagePeriod(card,today=statsDate(new Date())){
+  if(card?.billingRange?.start&&card?.billingRange?.end)return {...card.billingRange};
   const month=today.slice(0,7),raw=Number(card?.cutoffDay),cutoff=Number.isInteger(raw)&&raw>=1&&raw<=31?raw:31;
   const endMonth=today<=creditDueDate(month,cutoff)?month:monthAdd(month,1);
   const previousEnd=creditDueDate(monthAdd(endMonth,-1),cutoff);
@@ -657,62 +672,135 @@ function homeCreditCardMarkup(label,report){
     <div class="home-credit-rows">${group.entries.length?group.entries.map(entry=>`<div class="home-credit-row">
       <span class="home-credit-date">${homeCreditDateLabel(entry.date)}</span><span class="home-credit-memo">${esc(String(entry.memo??'').trim()||String(entry.categoryName??'').trim()||'내용 미입력')}</span><b>${won(entry.amount)}</b></div>`).join(''):'<p class="home-credit-empty">이 기간에 사용한 내역이 없습니다.</p>'}</div>
     </div>`).join(''):'<p class="home-credit-empty">등록된 신용카드 사용 내역이 없습니다.</p>';
-  return `<details class="panel home-card home-credit-card" id="homeCreditUsage" ${homeCreditExpanded?'open':''}>
+  return `<section class="panel home-card home-credit-card"><details id="homeCreditUsage" ${homeCreditExpanded?'open':''}>
     <summary class="home-credit-summary"><span class="home-credit-title"><strong>${esc(label)}</strong><span class="home-credit-amount"><strong>${won(total)}</strong><span class="home-credit-chevron" aria-hidden="true"></span></span></span><span class="home-credit-period">${periodLabel}</span></summary>
-    <div class="home-credit-details">${detail}</div>
-    </details>`;
+    <div class="home-credit-details">${detail}</div></details><div class="credit-settlement-section">${creditSettlementMarkup()}</div>
+    </section>`;
 }
-function creditScheduledMonth(entry,card,latest){
-  const original=creditMonthFor(entry);
-  if(!latest||!creditRegisteredAfter(entry,latest))return original;
-  const registration=new Date(entry.registeredAt||entry.recordedAt||entry.createdAt||entry.date+'T12:00:00');
-  const date=statsDate(registration),month=date.slice(0,7),first=monthAdd(latest.month,1);
-  return month>first?month:first;
+function creditScheduledMonth(entry,card,latest){return creditMonthFor(entry);}
+function outstandingCreditGroups(profile=state){
+  const groups=new Map(), cards=profile.paymentMethods||[];
+  for(const entry of profile.ledgerEntries||[]){
+    if(entry.type!=='expense'||entry.method!=='credit'||!nonneg(entry.amount)||creditEntryPaid(entry,profile))continue;
+    const id=entry.paymentMethodId||'',card=cards.find(c=>c.id===id&&c.type==='credit'),month=creditMonthFor(entry,profile),key=JSON.stringify([month,id]);
+    if(!groups.has(key))groups.set(key,{id,month,key,name:card?.name||entry.paymentMethodName||'미지정 신용카드',amount:0,entryIds:[],entries:[]});
+    const g=groups.get(key);g.entries.push(entry);g.entryIds.push(entry.id);g.amount+=nonneg(entry.amount);
+  }
+  return [...groups.values()].sort((a,b)=>a.month.localeCompare(b.month)||a.name.localeCompare(b.name)).map(g=>({...g,entries:g.entries.sort((a,b)=>a.date.localeCompare(b.date))}));
 }
 function creditGroups(key,asOf=''){
-  const groups=new Map(),cards=state.paymentMethods||[],cycles=new Map();
-  for(const entry of state.ledgerEntries||[]){
-    if(entry.type!=='expense'||entry.method!=='credit')continue;
-    const id=entry.paymentMethodId||'',card=cards.find(row=>row.id===id&&row.type==='credit');
-    if(!cycles.has(id))cycles.set(id,cardSettlementHistory(id));
-    const history=cycles.get(id);
-    if(creditEntryPaid(entry,state,history))continue;
-    const month=creditScheduledMonth(entry,card,history.at(-1));
-    if(asOf){
-      if(month>key||(month===key&&history.length&&card?.paymentDay&&creditDueDate(month,card.paymentDay)>asOf))continue;
-    }else if(month!==key&&!(month<key&&key===state.settings.baseMonth))continue;
-    if(!groups.has(id))groups.set(id,{id,name:card?.name||entry.paymentMethodName||'미지정 신용카드',day:card?.paymentDay,amount:0,entryIds:[]});
-    const group=groups.get(id);group.amount+=nonneg(entry.amount);group.entryIds.push(entry.id);
-  }
-  return [...groups.values()].sort((a,b)=>(a.day||32)-(b.day||32));
+  return outstandingCreditGroups().filter(g=>g.month===key||(g.month<key&&key===state.settings.baseMonth));
 }
 function creditRemaining(key){return creditDue(key);}
-function creditBreakdown(groups){
-  return groups.map(group=>`<div class="line"><span>${esc(group.name)} · ${won(group.amount)}</span><button class="secondary" data-card-credit="${esc(group.id)}">상환 완료</button></div>`).join('');
+function creditRecords(profile=state){
+  const rows=Object.entries(profile.cardCreditPayments||{}).flatMap(([month,list])=>(list||[]).map((record,index)=>({...record,month,recordKey:record.recordId||'old:'+month+':'+index})));
+  for(const [month,record] of Object.entries(profile.creditPayments||{}))if(record)rows.push({...record,month,recordKey:'legacy:'+month,name:record.name||'신용카드 일괄 상환',legacy:true});
+  return rows.sort((a,b)=>statsRecordDate(b,b.month).localeCompare(statsRecordDate(a,a.month)));
 }
-function toggleCardCredit(key,id,undo=false){
-  if(!accountReady||!cloudUser||key!==todayMonth())return;
-  const group=creditGroups(key,statsDate(new Date())).find(row=>row.id===id);
-  const record=cardSettlementHistory(id).find(row=>row.month===key);
-  if(undo?!record:!group||record)return;
-  const amount=undo?nonneg(record.amount):group.amount;
-  if(!amount||!confirm(undo?'이번 달 상환 완료를 취소할까요?':`${group.name} · ${won(amount)} 상환 완료 처리할까요?`))return;
-  if(!undo&&state.settings.balance<amount){alert('현재 잔액이 상환액보다 적습니다.');return;}
-  const card=(state.paymentMethods||[]).find(row=>row.id===id&&row.type==='credit');
-  const account=(state.paymentMethods||[]).find(row=>row.id===card?.settlementAccountId&&row.type==='account');
-  if(!undo&&account&&accountBalance(account)!==null&&accountBalance(account)<amount){alert('지정 출금 계좌의 개별 잔액이 부족합니다.');return;}
-  const previous=JSON.parse(JSON.stringify(state));syncAnchor();state.cardCreditPayments??={};
-  const rows=state.cardCreditPayments[key]||[];
-  state.settings.balance+=undo?amount:-amount;
-  state.cardCreditPayments[key]=undo?rows.filter(row=>row.id!==id):[...rows,{id,name:group.name,amount,entryIds:group.entryIds,accountId:account?.id||'',paidAt:new Date().toISOString()}];
+function creditRecordForEntry(entry){
+  if(entry.type!=='expense'||entry.method!=='credit')return null;
+  return creditRecords().find(r=>r.legacy?storedCreditMonth(entry)===r.month&&!creditRegisteredAfter(entry,r):r.id===(entry.paymentMethodId||'')&&(Array.isArray(r.entryIds)?r.entryIds.includes(entry.id):r.month===storedCreditMonth(entry)&&!creditRegisteredAfter(entry,r)));
+}
+const creditSelected=new Set(),creditOpenGroups=new Set();
+let creditHistoryOpen=false;
+function creditSettlementMarkup(){
+  const groups=outstandingCreditGroups(),records=creditRecords(),sum=groups.reduce((n,g)=>n+g.amount,0);
+  if(!groups.length&&!records.length)return '';
+  return `<div class="credit-settlement"><div class="line"><strong>신용카드 상환 예정</strong><b>${won(sum)}</b></div>${groups.map(g=>{
+    const picked=g.entryIds.filter(x=>creditSelected.has(x)),checked=picked.length===g.entryIds.length;
+    return `<div class="credit-pay-card"><details class="credit-pay-group" data-credit-group="${esc(g.key)}" ${creditOpenGroups.has(g.key)?'open':''}><summary><span class="line"><strong>${esc(g.name)}</strong><b>${won(g.amount)}</b></span><small>${monthName(g.month)} 상환 예정 · ${g.entries.length}건</small></summary><div class="credit-select-row"><label><input type="checkbox" data-credit-all="${esc(g.key)}" ${checked?'checked':''}> 전체 선택</label><button type="button" class="secondary" data-credit-submit="${esc(g.key)}">선택 상환</button></div>${g.entries.map(e=>`<div class="credit-pay-row"><label><input type="checkbox" data-credit-pick="${esc(e.id)}" ${creditSelected.has(e.id)?'checked':''}><span><small>${homeCreditDateLabel(e.date)}</small><strong>${esc(e.memo||e.categoryName||'카드 사용')}</strong></span></label><b>${won(e.amount)}</b><button class="secondary" type="button" data-credit-one="${esc(e.id)}">상환</button></div>`).join('')}</details><label class="credit-settle-all"><input type="checkbox" data-credit-pay-all="${esc(g.key)}"> 전체 상환 완료</label></div>`;
+  }).join('')||'<p class="muted">미상환 내역이 없습니다.</p>'}${records.length?`<details class="credit-history" ${creditHistoryOpen?'open':''}><summary>상환 완료 내역 · ${records.length}건</summary>${records.map(r=>`<div class="credit-paid paid-highlight"><div class="line"><strong>${esc(r.memo||r.name||'신용카드 상환')}</strong><b>${won(r.amount)}</b></div><small>✓ 상환 완료 · ${statsDateLabel(paymentDisplayDate(r,r.month))} · ${monthName(r.month)} 청구</small><div class="actions"><button class="secondary" data-credit-edit="${esc(r.recordKey)}">수정</button><button class="secondary" data-credit-undo="${esc(r.recordKey)}">완료 취소</button></div></div>`).join('')}</details>`:''}</div>`;
+}
+function bindCreditSettlement(container){
+  container.querySelectorAll('[data-credit-group]').forEach(d=>d.ontoggle=()=>{if(!d.isConnected)return;if(d.open)creditOpenGroups.add(d.dataset.creditGroup);else creditOpenGroups.delete(d.dataset.creditGroup);});
+  container.querySelectorAll('.credit-history').forEach(d=>d.ontoggle=()=>{if(d.isConnected)creditHistoryOpen=d.open;});
+  const getGroup=key=>outstandingCreditGroups().find(g=>g.key===key);
+  const syncChecks=()=>{
+    for(const e of document.querySelectorAll('[data-credit-pick]'))e.checked=creditSelected.has(e.dataset.creditPick);
+    for(const e of document.querySelectorAll('[data-credit-all]')){const g=getGroup(e.dataset.creditAll);if(g){const count=g.entryIds.filter(x=>creditSelected.has(x)).length;e.checked=count===g.entryIds.length;e.indeterminate=count>0&&count<g.entryIds.length;}}
+  };
+  container.querySelectorAll('[data-credit-pick]').forEach(e=>e.onchange=()=>{if(e.checked)creditSelected.add(e.dataset.creditPick);else creditSelected.delete(e.dataset.creditPick);syncChecks();});
+  container.querySelectorAll('[data-credit-all]').forEach(e=>e.onchange=()=>{const g=getGroup(e.dataset.creditAll);for(const x of g?.entryIds||[]){if(e.checked)creditSelected.add(x);else creditSelected.delete(x);}syncChecks();});
+  container.querySelectorAll('[data-credit-submit]').forEach(e=>e.onclick=()=>{const g=getGroup(e.dataset.creditSubmit),ids=g?.entryIds.filter(x=>creditSelected.has(x))||[];if(!ids.length){alert('상환할 거래를 먼저 선택해 주세요.');return;}openCreditSettlement(g,ids);});
+  container.querySelectorAll('[data-credit-one]').forEach(e=>e.onclick=()=>{const g=outstandingCreditGroups().find(g=>g.entryIds.includes(e.dataset.creditOne));if(g)openCreditSettlement(g,[e.dataset.creditOne]);});
+  container.querySelectorAll('[data-credit-pay-all]').forEach(e=>e.onchange=()=>{if(e.checked){e.checked=false;const g=getGroup(e.dataset.creditPayAll);if(g)openCreditSettlement(g,g.entryIds);}});
+  container.querySelectorAll('[data-credit-edit]').forEach(e=>e.onclick=()=>openCreditSettlementRecord(e.dataset.creditEdit));
+  container.querySelectorAll('[data-credit-undo]').forEach(e=>e.onclick=()=>deleteCreditSettlement(e.dataset.creditUndo));
+  syncChecks();
+}
+let creditSettlementDraft=null;
+function openCreditSettlement(group,ids,record=null){
+  if(!accountReady)return;
+  const card=(state.paymentMethods||[]).find(c=>c.id===group.id&&c.type==='credit');
+  creditSettlementDraft={group,record};
+  $('creditSettleTitle').textContent=record?'카드 상환 기록 수정':'신용카드 상환 확인';
+  $('creditSettleDate').value=record?statsRecordDate(record,record.month):statsDate(new Date());
+  $('creditSettleDate').max=statsDate(new Date());
+  $('creditSettleMemo').value=record?.memo||group.name+' 상환';
+  const list=$('creditSettleAccount');list.replaceChildren(new Option('미지정 (통합 잔액에서 차감)',''));
+  for(const a of state.paymentMethods||[])if(a.type==='account'||a.type==='cash'||a.type==='debit')list.add(new Option(a.name,a.id));
+  const accountId=record?.accountId??card?.settlementAccountId??'';
+  if(accountId&&![...list.options].some(o=>o.value===accountId))list.add(new Option('삭제된 결제수단',accountId));
+  list.value=accountId;
+  const legacy=record&&!Array.isArray(record.entryIds);
+  $('creditSettleRows').innerHTML=legacy?'<p class="muted">이전 일괄 상환 기록 (연결 거래 정보 없음)</p>':group.entries.map(e=>`<label class="credit-edit-row"><input type="checkbox" value="${esc(e.id)}" ${ids.includes(e.id)?'checked':''}><span>${homeCreditDateLabel(e.date)} · ${esc(e.memo||e.categoryName||'카드 사용')}</span><b>${won(e.amount)}</b></label>`).join('');
+  $('creditSettleAccount').disabled=Boolean(record?.legacy);
+  $('creditSettleAmount').textContent=won(legacy?record.amount:group.entries.filter(e=>ids.includes(e.id)).reduce((n,e)=>n+nonneg(e.amount),0));
+  $('creditSettleRows').onchange=()=>{$('creditSettleAmount').textContent=won(group.entries.filter(e=>selectedSettlementIds().includes(e.id)).reduce((n,e)=>n+nonneg(e.amount),0));};
+  openProtectedModal('creditSettleModal');
+}
+function selectedSettlementIds(){return [...$('creditSettleRows').querySelectorAll('input:checked')].map(e=>e.value);}
+function openCreditSettlementRecord(key){
+  const record=creditRecords().find(r=>r.recordKey===key);if(!record)return;
+  const candidate=outstandingCreditGroups().find(g=>g.id===record.id&&g.month===record.month);
+  const entries=[...(state.ledgerEntries||[]).filter(e=>record.entryIds?.includes(e.id)),...(candidate?.entries||[])];
+  openCreditSettlement({id:record.id,month:record.month,name:record.name||'신용카드',entries:[...new Map(entries.map(e=>[e.id,e])).values()]},record.entryIds||[],record);
+}
+function commitCreditSettlement(draft,ids,date,memo,accountId){
+  if(!draft||!accountReady||!cloudUser)return false;
+  const {group,record:old}=draft,record=old?creditRecords().find(r=>r.recordKey===old.recordKey):null;
+  if(old&&!record){alert('기록이 변경되었습니다. 다시 열어 주세요.');return false;}
+  if(!validCreditDate(date)||date>statsDate(new Date())||!memo.trim()){alert('상환 날짜 및 이름을 확인해 주세요.');return false;}
+  const legacy=record&&!Array.isArray(record.entryIds);
+  const allowed=new Set([...(record?.entryIds||[]),...outstandingCreditGroups().filter(g=>g.id===group.id&&g.month===group.month).flatMap(g=>g.entryIds)]);
+  const selected=[...new Set(ids)];
+  if(!legacy&&(!selected.length||selected.some(x=>!allowed.has(x)))){alert('상환할 거래를 선택해 주세요. 또는 내역이 변경되었으니 다시 열어 주세요.');return false;}
+  const entries=(state.ledgerEntries||[]).filter(e=>selected.includes(e.id));
+  if(!legacy&&(entries.length!==selected.length||entries.some(e=>e.date>date))){alert('상환일은 선택된 거래 사용일 이후여야 합니다.');return false;}
+  const amount=legacy?nonneg(record.amount):entries.reduce((n,e)=>n+nonneg(e.amount),0),delta=nonneg(record?.amount)-amount;
+  const account=(state.paymentMethods||[]).find(a=>a.id===accountId),balance=account?accountBalance(account):null;
+  if(!amount||(delta<0&&state.settings.balance+delta<0)||(!record?.legacy&&balance!==null&&balance+(record?.accountId===accountId?nonneg(record.amount):0)-amount<0)){alert('상환 금액 또는 출금 계좌의 잔액을 확인해 주세요.');return false;}
+  if(!confirm(won(amount)+(record?' 상환 기록을 수정할까요?':' 상환 완료 처리할까요?')))return false;
+  const previous=JSON.parse(JSON.stringify(state));syncAnchor();state.settings.balance+=delta;state.cardCreditPayments??={};
+  const stamp=new Date().toISOString();
+  if(record?.legacy){state.creditPayments[record.month]={...state.creditPayments[record.month],date,memo:memo.trim(),modifiedAt:stamp};}
+  else{
+    const rows=state.cardCreditPayments[group.month]||[];
+    const next={id:group.id,name:group.name,recordId:record?.recordId||id(),amount,accountId,paidAt:record?.paidAt||stamp,date,memo:memo.trim(),...(legacy?{}:{entryIds:selected}),...(record?{modifiedAt:stamp}:{})};
+    state.cardCreditPayments[group.month]=record?rows.map((r,i)=>(r.recordId||'old:'+group.month+':'+i)===record.recordKey?next:r):[...rows,next];
+  }
+  if(!saveDestructiveChange(previous))return false;
+  selected.forEach(x=>creditSelected.delete(x));return true;
+}
+function deleteCreditSettlement(key){
+  if(!accountReady||!cloudUser)return;
+  const record=creditRecords().find(r=>r.recordKey===key);if(!record||!confirm(won(record.amount)+' 상환 완료를 취소하고 잔액에 다시 더할까요?'))return;
+  const previous=JSON.parse(JSON.stringify(state));syncAnchor();state.settings.balance+=nonneg(record.amount);
+  if(record.legacy)delete state.creditPayments[record.month];
+  else state.cardCreditPayments[record.month]=(state.cardCreditPayments[record.month]||[]).filter((r,i)=>(r.recordId||'old:'+record.month+':'+i)!==key);
   saveDestructiveChange(previous);
 }
+function validCreditDate(value){return /^\d{4}-\d{2}-\d{2}$/.test(value||'')&&!Number.isNaN(new Date(value+'T12:00:00').getTime())&&statsDate(new Date(value+'T12:00:00'))===value;}
+function creditRepaymentLedgerEntries(month){
+  return creditRecords().map(r=>({source:'credit-repayment',recordId:r.recordKey,recordMonth:r.month,date:statsRecordDate(r,r.month),type:'repayment',amount:nonneg(r.amount),memo:r.memo||(r.name||'신용카드')+' 상환',categoryName:'신용카드 상환',paymentMethodName:(state.paymentMethods||[]).find(a=>a.id===r.accountId)?.name||''})).filter(r=>r.date.startsWith(month+'-'));
+}
+
 function creditPaid(key){return Boolean(state.creditPayments?.[key])||Boolean(creditDue(key)&&!creditRemaining(key))}
 function toggleCreditPayment(key){if(!state.creditPayments?.[key])return;let due=nonneg(state.creditPayments[key].amount);if(!due)return;syncAnchor();if(state.creditPayments?.[key]){if(!confirm('신용카드 상환 완료를 취소하고 잔액에 다시 더할까요?'))return;state.settings.balance+=nonneg(state.creditPayments[key].amount);delete state.creditPayments[key]}else{if(state.settings.balance<due){alert('현재 잔액이 카드 상환액보다 적습니다. 실제 잔액을 확인해 주세요.');return}state.settings.balance-=due;state.creditPayments[key]={amount:due,paidAt:new Date().toISOString()}}save()}
 function projectMonth(key,excludeId){let s=state.settings,actualMonth=key===s.baseMonth&&state.currentRemaining?.month===key,b=actualMonth?currentBudget(key):{fixed:nonneg(s.fixed),fuel:budgetTotal(),allowance:budgetAllowance(key,excludeId)},baseExpense=b.fixed+b.fuel+b.allowance,expenseItems=[],incomeItems=[];let led=ledgerSums(key),due=creditDue(key),budgetDebit=ledgerMonthEntries(key).filter(x=>x.type==='expense'&&budgetTrackingId(x)&&budgetTrackingId(x)!=='allowance'&&(state.budgetCategories||[]).some(c=>c.id===budgetTrackingId(x))).reduce((n,x)=>n+nonneg(x.amount),0);if(key===s.baseMonth){const remainingAllowance=Math.max(0,b.allowance-allowanceDebitSpent(key));baseExpense+=remainingAllowance-b.allowance-budgetDebit;}if(Object.hasOwn(s.livingBudgets||{},key)){
   b={...b,fuel:Math.max(0,livingBudget(key)-livingSpent(key)),allowance:0};
   baseExpense=b.fixed+b.fuel;
-}if(creditRemaining(key))expenseItems.push({name:'신용카드 상환 예정',amount:creditRemaining(key),type:'credit'});let tDue=transportDue(key);if(tDue&&!transportPaid(key))expenseItems.push({name:'후불 교통비 결제 예정',amount:tDue,type:'transport'});if(key<state.settings.baseMonth){baseExpense+=led.debit-b.allowance}for(const group of postpaidGroups(key)){
+}expenseItems.push(...spendingBudgetForecast(key));if(creditRemaining(key))expenseItems.push({name:'신용카드 상환 예정',amount:creditRemaining(key),type:'credit'});let tDue=transportDue(key);if(tDue&&!transportPaid(key))expenseItems.push({name:'후불 교통비 결제 예정',amount:tDue,type:'transport'});if(key<state.settings.baseMonth){baseExpense+=led.debit-b.allowance}for(const group of postpaidGroups(key)){
   if(!state.settings.postpaidPayments?.[group.key])expenseItems.push({name:`${group.name} · ${Number(group.date.slice(8))}일 출금`,amount:group.amount,type:'transport'});
 }for(let item of state.items){if(item.id===excludeId)continue;let amount=itemForecastAmount(item,key);if(!amount)continue;(isIncomeType(item.type)?incomeItems:expenseItems).push({name:item.name,amount,type:item.type})}return {key,budget:b,income:salaryIncomeInCalendarMonth(key),baseExpense,itemExpense:expenseItems.reduce((a,b)=>a+b.amount,0),itemIncome:incomeItems.reduce((a,b)=>a+b.amount,0),expenseItems,incomeItems}}
 function projection(key){let s=state.settings,base=s.baseMonth;if(key<base)return null;let balance=Number(s.balance)||0,row=null;for(let i=0;i<=monthDiff(base,key)&&i<240;i++){let m=monthAdd(base,i),p=projectMonth(m);p.opening=balance;p.closing=balance+p.income+p.itemIncome-p.baseExpense-p.itemExpense;balance=p.closing;row=p}return row}
@@ -834,6 +922,58 @@ function readHomeDisplay(){
   const saved=state.settings.homeDisplay;
   return Array.isArray(saved)?saved.filter(x=>x&&typeof x.id==='string').map(x=>({...x})):homeDisplayDefaults.map(id=>({id,enabled:false}));
 }
+function spendingBudgets(profile=state){return Array.isArray(profile.settings.spendingBudgets)?profile.settings.spendingBudgets:[];}
+function spendingBudgetSpent(b,profile=state){
+  return (profile.ledgerEntries||[]).filter(e=>e.type==='expense'&&e.date?.slice(0,7)===b.month&&(!b.paymentMethodId||e.paymentMethodId===b.paymentMethodId)&&(resolvedCategoryId(e.categoryId,profile)===b.categoryId||ledgerCategoryRoot(resolvedCategoryId(e.categoryId,profile),profile)?.id===b.categoryId)).reduce((n,e)=>n+nonneg(e.amount),0);
+}
+function spendingBudgetSource(b,profile=state){return (profile.paymentMethods||[]).find(a=>a.id===b.paymentMethodId);}
+function spendingBudgetDueMonth(b){
+  const source=spendingBudgetSource(b);
+  return source?.type==='credit'?newCreditMonth(creditDueDate(b.month,31),source):b.month;
+}
+function spendingBudgetForecast(key){
+  const result=[];
+  for(const b of spendingBudgets()){
+    if(!b.includeForecast||b.month<state.settings.baseMonth||spendingBudgetDueMonth(b)!==key)continue;
+    const amount=Math.max(0,nonneg(b.amount)-spendingBudgetSpent(b));
+    if(amount)result.push({name:b.name+' · 남은 지출예산',amount,type:'budget'});
+  }
+  return result;
+}
+function addSpendingBudgetRow(b={}){
+  const row=document.createElement('div');row.className='spending-budget-editor';row.dataset.budgetId=b.id||id();
+  row.innerHTML=`<div class="line"><strong>지출예산</strong><button type="button" class="danger sb-remove">삭제</button></div><label>항목 이름<input class="sb-name" maxlength="60" placeholder="예: 주유비"></label><div class="fields"><label>적용 월<input class="sb-month" type="month"></label><label>예산 금액<input class="sb-amount" inputmode="numeric" data-money-input></label></div><label>가계부 카테고리<select class="sb-category"></select></label><label>예정 지출 결제수단 (통장 · 카드)<select class="sb-source"></select></label><div class="sb-preview muted"></div><label class="sb-check"><input type="checkbox" class="sb-home"> 홈 화면에 표시</label><label class="sb-check"><input type="checkbox" class="sb-forecast"> 남은 예산을 예상 잔액에 반영</label><small class="muted">기존 생활비 등과 겹치는 예산은 예상 잔액에 중복 반영하지 않도록 선택을 해제하세요.</small>`;
+  row.querySelector('.sb-name').value=b.name||'';row.querySelector('.sb-month').value=b.month||todayMonth();row.querySelector('.sb-amount').value=formatMoneyInput(b.amount??'');
+  const category=row.querySelector('.sb-category');category.add(new Option('카테고리 선택',''));
+  for(const g of ledgerCategoryGroups()){category.add(new Option(g.name,g.id));for(const c of ledgerCategoryChildren().filter(c=>c.groupId===g.id))category.add(new Option('　'+g.name+' / '+c.name,c.id));}
+  if(b.categoryId&&![...category.options].some(o=>o.value===b.categoryId))category.add(new Option('삭제된 카테고리 · 재선택 필요',b.categoryId));category.value=b.categoryId||'';
+  const source=row.querySelector('.sb-source');source.add(new Option('전체 결제수단 / 미지정',''));
+  for(const a of state.paymentMethods||[])source.add(new Option(a.name+' · '+({credit:'신용카드',debit:'체크카드',account:'은행 계좌',cash:'현금'}[a.type]||a.type),a.id));
+  if(b.paymentMethodId&&![...source.options].some(o=>o.value===b.paymentMethodId))source.add(new Option('삭제된 결제수단 · 재선택 필요',b.paymentMethodId));source.value=b.paymentMethodId||'';
+  row.querySelector('.sb-home').checked=readHomeDisplay().some(e=>e.id==='budget:'+b.id&&e.enabled);
+  row.querySelector('.sb-forecast').checked=Boolean(b.includeForecast);
+  const update=()=>{const v=readSpendingBudgetRow(row),spent=spendingBudgetSpent(v),method=spendingBudgetSource(v);row.querySelector('.sb-preview').textContent='사용 '+won(spent)+' · 남음 '+formatSigned(v.amount-spent)+(method?.type==='credit'&&v.month?' · 미사용 예산 예상 상환 '+monthName(spendingBudgetDueMonth(v)):'');};
+  row.addEventListener('input',update);row.addEventListener('change',update);row.querySelector('.sb-remove').onclick=()=>row.remove();$('spendingBudgetRows').append(row);update();
+}
+function readSpendingBudgetRow(row){
+  return {id:row.dataset.budgetId,name:row.querySelector('.sb-name').value.trim(),month:row.querySelector('.sb-month').value,amount:Number(readMoneyInput(row.querySelector('.sb-amount')))||0,categoryId:row.querySelector('.sb-category').value,paymentMethodId:row.querySelector('.sb-source').value,includeForecast:row.querySelector('.sb-forecast').checked};
+}
+$('spendingBudgetsBtn').onclick=()=>{
+  if(!accountReady)return;$('spendingBudgetRows').replaceChildren();spendingBudgets().forEach(addSpendingBudgetRow);openProtectedModal('spendingBudgetsModal');
+};
+$('spendingBudgetAdd').onclick=()=>addSpendingBudgetRow();
+$('spendingBudgetsSave').onclick=()=>{
+  if(!accountReady||!cloudUser)return;
+  const editors=[...$('spendingBudgetRows').children],rows=editors.map(readSpendingBudgetRow);
+  if(rows.some(b=>!b.name||!/^\d{4}-(0[1-9]|1[0-2])$/.test(b.month)||!Number.isSafeInteger(b.amount)||b.amount<=0||!b.categoryId||(!ledgerCategoryGroups().some(g=>g.id===b.categoryId)&&!ledgerCategoryChildren().some(c=>c.id===b.categoryId))||(b.paymentMethodId&&!spendingBudgetSource(b)))){alert('이름, 월, 양수 금액, 카테고리 및 결제수단을 확인해 주세요.');return;}
+  const overlaps=(a,b)=>a.month===b.month&&(!a.paymentMethodId||!b.paymentMethodId||a.paymentMethodId===b.paymentMethodId)&&(a.categoryId===b.categoryId||ledgerCategoryChildren().some(c=>c.id===a.categoryId&&c.groupId===b.categoryId||c.id===b.categoryId&&c.groupId===a.categoryId));
+  if(rows.some((a,i)=>rows.slice(i+1).some(b=>a.includeForecast&&b.includeForecast&&overlaps(a,b)))){alert('예상 잔액에 반영하는 예산의 카테고리 및 결제수단이 겹칩니다. 한 항목의 예상 잔액 반영을 해제해 주세요.');return;}
+  if(!confirm('지출예산을 저장할까요?'))return;
+  const previous=JSON.parse(JSON.stringify(state)),existing=readHomeDisplay(),budgetIds=new Set(rows.map(b=>'budget:'+b.id)),enabled=new Set(editors.filter(r=>r.querySelector('.sb-home').checked).map(r=>'budget:'+r.dataset.budgetId));
+  state.settings.spendingBudgets=rows;
+  state.settings.homeDisplay=[...existing.filter(e=>!e.id.startsWith('budget:')||budgetIds.has(e.id)&&enabled.has(e.id)),...rows.filter(b=>enabled.has('budget:'+b.id)&&!existing.some(e=>e.id==='budget:'+b.id&&e.enabled)).map(b=>({id:'budget:'+b.id,enabled:true}))].filter((e,i,list)=>list.findLastIndex(x=>x.id===e.id)===i);
+  if(saveDestructiveChange(previous))closeModal($('spendingBudgetsModal'));
+};
 function homeDisplayOptions(creditReport=homeCreditUsageReport()){
   const month=todayMonth();
   const options=[
@@ -842,6 +982,7 @@ function homeDisplayOptions(creditReport=homeCreditUsageReport()){
     ['living','생활비',livingBudget(month)-homeLivingSpent()],
     ['credit','이번 달 신용카드 사용액',creditReport.total]
   ];
+  for(const budget of spendingBudgets())if(budget.month===month)options.push(['budget:'+budget.id,budget.name,nonneg(budget.amount)-spendingBudgetSpent(budget)]);
   for(const item of state.items){
     const actual=Object.values(state.itemPayments[item.id]||{}).reduce((sum,record)=>sum+nonneg(record.actual),0);
     options.push(['plan:'+item.id,item.name,actual]);
@@ -857,6 +998,9 @@ function renderHomeDisplaySettings(){
   $('homeDisplaySettings').replaceChildren();
   $('homeDisplayChoices').replaceChildren();
   for(const [id,label] of options){
+    if(id==='credit'&&((state.ledgerEntries||[]).some(e=>e.type==='expense'&&e.method==='credit')||creditRecords().length)){
+      const row=document.createElement('div');row.className='home-toggle';row.textContent=label+' · 자동 표시';$('homeDisplaySettings').append(row);continue;
+    }
     if(!homeDisplayDraft.some(entry=>entry.id===id&&entry.enabled)){
       $('homeDisplayChoices').add(new Option(label,id));
       continue;
@@ -1050,13 +1194,17 @@ function renderHome(){
   $('homeExtras').append(emergency);
   emergency.hidden=!enabled.has('emergency');
   const creditReport=homeCreditUsageReport();
-  const options=homeDisplayOptions(creditReport).filter(([id])=>enabled.has(id));
+  const options=homeDisplayOptions(creditReport).filter(([id])=>enabled.has(id)||(id==='credit'&&((state.ledgerEntries||[]).some(e=>e.type==='expense'&&e.method==='credit')||creditRecords().length)));
   const rows=orderHomeCards([...options.filter(([id])=>id!=='emergency'),...options.filter(([id])=>id==='emergency')],state.settings.homeCardOrder);
   const month=todayMonth();
   $('homeExtraRows').innerHTML=rows.map(([id,label,amount])=>homeCardContent(id,label,makeCard(id,label,amount))).join('');
   function makeCard(id,label,amount){
     if(id==='emergency')return '';
     if(id==='credit')return homeCreditCardMarkup(label,creditReport);
+    if(id.startsWith('budget:')){
+      const budget=spendingBudgets().find(b=>b.id===id.slice(7)),spent=spendingBudgetSpent(budget),source=spendingBudgetSource(budget);
+      return `<section class="panel home-card home-budget"><div class="line"><strong>${esc(label)}</strong><strong class="${amount<0?'negative':''}">${formatSigned(amount)}</strong></div><small class="muted">${esc(source?.name||(budget.paymentMethodId?'삭제된 결제수단':'전체 결제수단'))} · ${esc(ledgerCategoryLabel(budget.categoryId))}</small>${budgetProgress(spent,budget.amount,true)}<div class="line"><span>사용 ${won(spent)}</span><span>예산 ${won(budget.amount)}</span></div></section>`;
+    }
 
     if(id==='fixed'||id==='living'){
       const total=id==='fixed'?fixedTotal():livingBudget(month),used=id==='fixed'?fixedPaidTotal(month):homeLivingSpent();
@@ -1079,6 +1227,7 @@ function renderHome(){
   if(emergencySlot)emergencySlot.append(emergency);
   $('homeExtraRows').querySelectorAll('[data-home-budget]').forEach(button=>button.onclick=button.dataset.homeBudget==='fixed'?openHomeFixed:openLivingBudget);
   const creditCard=$('homeCreditUsage');
+  bindCreditSettlement($('homeExtraRows'));
   if(creditCard)creditCard.ontoggle=()=>{if(creditCard.isConnected)homeCreditExpanded=creditCard.open;};
   $('homeExtras').hidden=!rows.length;
 }
@@ -1135,7 +1284,7 @@ function monthlyBudgetSummary(key,p){
   const otherIncome=planIncome.reduce((sum,[,amount])=>sum+amount,0);
   const plannedLiving=Object.hasOwn(state.settings.livingBudgets||{},key)?livingBudget(key):p.budget.fuel+p.budget.allowance;
   const baseRows=[['고정비',fixedTotal()],['생활비',plannedLiving]];
-  const paymentRows=p.expenseItems.filter(x=>x.type==='credit'||x.type==='transport').map(x=>[x.name,x.amount]);
+  const paymentRows=p.expenseItems.filter(x=>x.type==='credit'||x.type==='transport'||x.type==='budget').map(x=>[x.name,x.amount]);
   const expenseRows=[...baseRows,...paymentRows,...planExpense];
   const totalIncome=plannedSalary+otherIncome,totalExpense=expenseRows.reduce((sum,[,amount])=>sum+amount,0);
   return {plannedSalary,otherIncome,planIncome,planExpense,baseRows,paymentRows,totalIncome,totalExpense};
@@ -1190,11 +1339,8 @@ const openPlannedItems=new Set();
 function renderItems(){
   const labels={debt:'빚',goal:'저축·투자',expense:'일회성 지출',income:'일회성 수입',recurring:'반복 지출',recurringIncome:'반복 수입'};
   const cur=todayMonth();
-  const creditGroupsNow=creditGroups(cur,statsDate(new Date())).filter(group=>!cardSettlementHistory(group.id).some(record=>record.month===cur));
-  const creditRecord=state.creditPayments?.[cur],settledCards=state.cardCreditPayments?.[cur]||[];
-  const dueCredit=creditGroupsNow.reduce((sum,group)=>sum+group.amount,0);
-  const creditCard=dueCredit?`<article class="item"><div class="item-top"><h3>신용카드 상환</h3><span class="tag">${monthName(cur)}</span></div><div class="amount">${won(dueCredit)}</div>${creditBreakdown(creditGroupsNow)}</article>`:'';
-  const creditPreview=creditRecord||settledCards.length?`<details class="item"><summary>이번 달 카드 상환 완료</summary>${settledCards.map(row=>`<div class="line"><span>${esc(row.name||(state.paymentMethods||[]).find(card=>card.id===row.id)?.name||'신용카드')} · ${won(row.amount)}</span><button class="secondary" data-card-credit-undo="${esc(row.id)}">완료 취소</button></div>`).join('')}${creditRecord?`<div class="line"><b>${won(creditRecord.amount)}</b><button class="secondary" id="creditUndo">완료 취소</button></div>`:''}</details>`:'';
+  const creditCard=(outstandingCreditGroups().length||creditRecords().length)?`<article class="item">${creditSettlementMarkup()}</article>`:'';
+  const creditPreview='';
    const transportAmount=transportDue(cur),transportRecord=state.transportPayments?.[cur];const transportCard=transportAmount?`<article class="item"><div class="item-top"><div><span class="tag">교통비</span><h3>후불 교통비 납부</h3></div><span class="tag">${monthName(cur)}</span></div><div class="amount">${won(transportAmount)}</div><p>지난달 후불 교통카드 이용액입니다.</p>${transportRecord?`<div class="completed-banner">✓ 납부 완료</div><button class="secondary" id="transportUndo">완료 취소</button>`:`<button class="yes" id="transportPay">✓ 납부 완료</button>`}</article>`:'';const postpaidCards=postpaidGroups(cur).map(group=>{
      const paid=state.settings.postpaidPayments?.[group.key];
      return `<article class="item"><h3>${esc(group.name)}</h3><div class="amount">${won(group.amount)}</div><p>${statsDateLabel(group.date)} 출금 · ${paid?'납부 완료':'납부 예정'}</p><button class="secondary" data-postpaid-pay="${esc(group.key)}">${paid?'X':'✓'}</button></article>`;
@@ -1217,7 +1363,7 @@ function renderItems(){
       ${item.note?`<p>${esc(item.note)}</p>`:''}<div class="actions-row"><label>처리할 월 ${select}</label></div>${status}${controls}
     </details></article>`;
   }).join('');
-  $('itemList').innerHTML=(renderAccountAllocations()?'<article class="item"><h3>개별 잔액 참고</h3><p>'+esc(renderAccountAllocations())+'</p><small>통합 잔액과 별도 참고용입니다. 동일 계좌와 체크카드를 중복 설정하지 마세요.</small><button class="secondary" id="accountTransferBtn">계좌 간 이체</button></article>':'')+creditCard+creditPreview+transportCard+postpaidCards+itemCards;if($('accountTransferBtn'))$('accountTransferBtn').onclick=transferAccounts;if($('transportPay'))$('transportPay').onclick=()=>toggleTransportPayment(cur);if($('transportUndo'))$('transportUndo').onclick=()=>toggleTransportPayment(cur);if($('creditPay'))$('creditPay').onclick=()=>toggleCreditPayment(cur);if($('creditUndo'))$('creditUndo').onclick=()=>toggleCreditPayment(cur);document.querySelectorAll('[data-card-credit]').forEach(b=>b.onclick=()=>toggleCardCredit(cur,b.dataset.cardCredit));document.querySelectorAll('[data-card-credit-undo]').forEach(b=>b.onclick=()=>toggleCardCredit(cur,b.dataset.cardCreditUndo,true));
+  $('itemList').innerHTML=(renderAccountAllocations()?'<article class="item"><h3>개별 잔액 참고</h3><p>'+esc(renderAccountAllocations())+'</p><small>통합 잔액과 별도 참고용입니다. 동일 계좌와 체크카드를 중복 설정하지 마세요.</small><button class="secondary" id="accountTransferBtn">계좌 간 이체</button></article>':'')+creditCard+creditPreview+transportCard+postpaidCards+itemCards;if($('accountTransferBtn'))$('accountTransferBtn').onclick=transferAccounts;if($('transportPay'))$('transportPay').onclick=()=>toggleTransportPayment(cur);if($('transportUndo'))$('transportUndo').onclick=()=>toggleTransportPayment(cur);bindCreditSettlement($('itemList'));
   document.querySelectorAll('[data-postpaid-pay]').forEach(button=>button.onclick=()=>togglePostpaidGroup(button.dataset.postpaidPay));
   document.querySelectorAll('[data-plan-details]').forEach(details=>details.ontoggle=()=>{
     if(details.open)openPlannedItems.add(details.dataset.planDetails);else openPlannedItems.delete(details.dataset.planDetails);
@@ -1291,7 +1437,7 @@ function showStartup(){
   },25000);
 }
 function hideStartup(){clearTimeout(startupTimer);$('startupScreen').hidden=true;}
-function gate(ready){if(!ready)finishHomeDrag(false);const entering=ready&&!accountReady;accountReady=ready;$("privateMain").hidden=!ready;$("accountGate").hidden=ready; if(!ready){accountPanelOpen=false;$("gateMount").appendChild(accountPanel);accountPanel.hidden=false;document.querySelectorAll(".modal.show").forEach(closeModal);}else{$("privateMain").querySelector("header").after(accountPanel);}updateAccountPanel();if(entering){showPage('home');hideStartup();}}
+function gate(ready){if(!ready){finishHomeDrag(false);creditSelected.clear();creditOpenGroups.clear();creditHistoryOpen=false;creditSettlementDraft=null;}const entering=ready&&!accountReady;accountReady=ready;$("privateMain").hidden=!ready;$("accountGate").hidden=ready; if(!ready){accountPanelOpen=false;$("gateMount").appendChild(accountPanel);accountPanel.hidden=false;document.querySelectorAll(".modal.show").forEach(closeModal);}else{$("privateMain").querySelector("header").after(accountPanel);}updateAccountPanel();if(entering){showPage('home');hideStartup();}}
 function updateAccountPanel(){accountPanel.hidden=accountReady&&!accountPanelOpen;$("closeAccountBtn").hidden=!accountReady;$("accountBtn").setAttribute("aria-expanded",String(accountReady&&accountPanelOpen));}
 $("accountBtn").onclick=()=>{accountPanelOpen=true;updateAccountPanel();};
 $("closeAccountBtn").onclick=()=>{accountPanelOpen=false;updateAccountPanel();};
@@ -1420,11 +1566,47 @@ function accountMovement(id){if(!id)return 0;let n=0;for(const e of state.ledger
 function accountBalance(p){return Number.isSafeInteger(p.balanceOffset)?p.balanceOffset+accountMovement(p.id):null;}
 function transferAccounts(){if(!accountReady||!cloudUser)return;const list=(state.paymentMethods||[]).filter(p=>p.type!=='credit'&&accountBalance(p)!==null);if(list.length<2){alert('개별 잔액이 설정된 결제수단이 두 개 이상 필요합니다.');return}const menu=list.map((p,i)=>(i+1)+'. '+p.name).join('\n'),from=prompt('출금 번호\n'+menu),to=from===null?null:prompt('입금 번호\n'+menu);if(from===null||to===null)return;const a=list[Number(from)-1],b=list[Number(to)-1];if(!a||!b||a===b)return;const raw=prompt('이체 금액'),amount=Number(raw);if(raw===null||!Number.isSafeInteger(amount)||amount<=0||amount>accountBalance(a)){alert('이체 금액 또는 출금 잔액을 확인해 주세요.');return}if(!confirm(a.name+' → '+b.name+' '+won(amount)))return;const previous=JSON.parse(JSON.stringify(state));state.accountTransfers??=[];state.accountTransfers.push({id:id(),from:a.id,to:b.id,amount,at:new Date().toISOString()});saveDestructiveChange(previous);}
 function renderAccountAllocations(){const rows=(state.paymentMethods||[]).filter(p=>['account','cash','debit'].includes(p.type)&&accountBalance(p)!==null);return rows.map(p=>p.name+' '+won(accountBalance(p))).join(' · ');}
-function addPaymentMethodRow(item={}){const row=document.createElement('div');row.className='card';row.dataset.methodId=item.id||id();row.style.marginBottom='10px';row.innerHTML='<label>이름<input class="pm-name" maxlength="50" placeholder="결제수단 이름 입력"></label><label>종류<select class="pm-type"><option value="credit">신용카드</option><option value="debit">체크카드</option><option value="account">은행 계좌</option><option value="cash">현금</option></select></label><label class="pm-day-wrap">예상 상환일 (매월)<input class="pm-day" type="number" min="1" max="31" step="1" placeholder="1~31일"></label><label class="pm-cutoff-wrap">전월 청구 마감일 (선택)<input class="pm-cutoff" type="number" min="1" max="31" step="1" placeholder="미설정: 말일"></label><label class="pm-account-wrap">카드 대금 출금 계좌<select class="pm-account"></select></label><label class="pm-balance-wrap">현재 개별 잔액 (선택)<input class="pm-balance" type="text" inputmode="text" data-money-input placeholder="미설정"></label><button type="button" class="secondary pm-remove">삭제</button>';row.querySelector('.pm-name').value=item.name||'';row.querySelector('.pm-type').value=item.type||'credit';row.querySelector('.pm-day').value=item.paymentDay||'';row.querySelector('.pm-cutoff').value=item.cutoffDay||'';row.querySelector('.pm-balance').value=formatMoneyInput(accountBalance(item)??'');const accountSelect=row.querySelector('.pm-account');accountSelect.add(new Option('미지정',''));for(const p of (state.paymentMethods||[]).filter(p=>p.type==='account'))accountSelect.add(new Option(p.name,p.id));accountSelect.value=item.settlementAccountId||'';const updateDay=()=>{row.querySelector('.pm-day-wrap').hidden=row.querySelector('.pm-type').value!=='credit';row.querySelector('.pm-balance-wrap').hidden=row.querySelector('.pm-type').value==='credit';row.querySelector('.pm-account-wrap').hidden=row.querySelector('.pm-type').value!=='credit';row.querySelector('.pm-cutoff-wrap').hidden=row.querySelector('.pm-type').value!=='credit';};row.querySelector('.pm-type').onchange=updateDay;updateDay();row.querySelector('.pm-remove').onclick=()=>row.remove();$('paymentMethodsRows').append(row);}
-$('paymentMethodsBtn').onclick=()=>{if(!accountReady)return;$('paymentMethodsRows').replaceChildren();(Array.isArray(state.paymentMethods)?state.paymentMethods:[]).forEach(addPaymentMethodRow);openProtectedModal('paymentMethodsModal');};
+function refreshSettlementAccountOptions(){
+  const rows=[...$('paymentMethodsRows').children],accounts=rows.filter(r=>r.querySelector('.pm-type').value==='account');
+  for(const row of rows){const select=row.querySelector('.pm-account'),old=select.value||row.dataset.initialAccount||'';
+    delete row.dataset.initialAccount;select.replaceChildren(new Option('미지정',''));
+    for(const account of accounts)select.add(new Option(account.querySelector('.pm-name').value||'새 계좌',account.dataset.methodId));
+    if(old&&![...select.options].some(o=>o.value===old))select.add(new Option('삭제된 계좌 (연결 해제 필요)',old));
+    select.value=old;
+  }
+}
+function addPaymentMethodRow(item={}){
+  const row=document.createElement('div');row.className='card';row.dataset.methodId=item.id||id();row.dataset.initialAccount=item.settlementAccountId||'';row.style.marginBottom='10px';
+  row.innerHTML=`<label>이름<input class="pm-name" maxlength="50" placeholder="결제수단 이름 입력"></label><label>종류<select class="pm-type"><option value="credit">신용카드</option><option value="debit">체크카드</option><option value="account">은행 계좌</option><option value="cash">현금</option></select></label><div class="pm-cutoff-wrap"><label for="cutoff-${esc(row.dataset.methodId)}">전월 청구 마감일 (선택)</label><div class="pm-date-line"><div class="day-unit"><input id="cutoff-${esc(row.dataset.methodId)}" class="pm-cutoff" type="number" min="1" max="31" step="1" placeholder="말일"><span>일</span></div><button type="button" class="secondary pm-range-toggle" aria-label="청구 기간 직접 선택" title="청구 기간 직접 선택"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg></button></div><div class="pm-range" hidden><label>시작일<input class="pm-range-start" type="date"></label><label>종료일<input class="pm-range-end" type="date"></label><small class="pm-range-preview"></small><button type="button" class="secondary pm-range-clear">범위 해제 (매월 마감일 사용)</button></div></div><label class="pm-account-wrap">카드 대금 출금 계좌<select class="pm-account"></select></label><label class="pm-balance-wrap">현재 개별 잔액 (선택)<input class="pm-balance" type="text" inputmode="text" data-money-input placeholder="미설정"></label><button type="button" class="secondary pm-remove">삭제</button>`;
+  row.querySelector('.pm-name').value=item.name||'';row.querySelector('.pm-type').value=item.type||'credit';row.querySelector('.pm-cutoff').value=item.cutoffDay||'';row.querySelector('.pm-balance').value=formatMoneyInput(accountBalance(item)??'');
+  const range=row.querySelector('.pm-range'),start=row.querySelector('.pm-range-start'),end=row.querySelector('.pm-range-end'),preview=row.querySelector('.pm-range-preview'),toggle=row.querySelector('.pm-range-toggle');
+  start.value=item.billingRange?.start||'';end.value=item.billingRange?.end||'';range.hidden=!start.value&&!end.value;
+  const refreshRange=()=>{toggle.setAttribute('aria-expanded',String(!range.hidden));preview.textContent=start.value&&end.value&&start.value<=end.value?monthName(monthAdd(end.value.slice(0,7),1))+' 상환 예정 · 범위 밖은 매월 마감일 적용':'시작일과 종료일을 선택해 주세요.';};
+  toggle.onclick=()=>{range.hidden=!range.hidden;refreshRange();};start.onchange=end.onchange=refreshRange;
+  row.querySelector('.pm-range-clear').onclick=()=>{start.value=end.value='';range.hidden=true;refreshRange();};refreshRange();
+  const updateDay=()=>{const credit=row.querySelector('.pm-type').value==='credit';row.querySelector('.pm-balance-wrap').hidden=credit;row.querySelector('.pm-account-wrap').hidden=!credit;row.querySelector('.pm-cutoff-wrap').hidden=!credit;refreshSettlementAccountOptions();};
+  row.querySelector('.pm-type').onchange=updateDay;row.querySelector('.pm-name').oninput=refreshSettlementAccountOptions;
+  row.querySelector('.pm-remove').onclick=()=>{row.remove();refreshSettlementAccountOptions();};$('paymentMethodsRows').append(row);updateDay();
+}
+$('paymentMethodsBtn').onclick=()=>{if(!accountReady)return;$('paymentMethodsRows').replaceChildren();(state.paymentMethods||[]).forEach(addPaymentMethodRow);openProtectedModal('paymentMethodsModal');};
 $('paymentMethodsAdd').onclick=()=>addPaymentMethodRow();
-$('paymentMethodsSave').onclick=()=>{if(!cloudUser||!accountReady||!$('paymentMethodsModal').classList.contains('show'))return;const rows=[...$('paymentMethodsRows').children].map(row=>({id:row.dataset.methodId,name:row.querySelector('.pm-name').value.trim(),type:row.querySelector('.pm-type').value,cutoffDay:row.querySelector('.pm-type').value==='credit'&&row.querySelector('.pm-cutoff').value!==''?Number(row.querySelector('.pm-cutoff').value):null,settlementAccountId:row.querySelector('.pm-type').value==='credit'?row.querySelector('.pm-account').value:'',balanceOffset:row.querySelector('.pm-type').value!=='credit'&&readMoneyInput(row.querySelector('.pm-balance'))!==''?Number(readMoneyInput(row.querySelector('.pm-balance')))-accountMovement(row.dataset.methodId):null,paymentDay:row.querySelector('.pm-type').value==='credit'&&row.querySelector('.pm-day').value!==''?Number(row.querySelector('.pm-day').value):null}));if(rows.some(x=>x.balanceOffset!==null&&!Number.isSafeInteger(x.balanceOffset))){alert('잔액은 정수로 입력해 주세요.');return}if(rows.some(x=>x.cutoffDay!==null&&(!Number.isInteger(x.cutoffDay)||x.cutoffDay<1||x.cutoffDay>31))){alert('청구 마감일은 1~31일 사이의 정수로 입력해 주세요.');return}if(rows.some(x=>x.paymentDay!==null&&(!Number.isInteger(x.paymentDay)||x.paymentDay<1||x.paymentDay>31))){alert('결제일은 1~31일 사이의 정수로 입력해 주세요.');return}if(rows.some(x=>!x.name)){alert('결제수단 이름을 입력해 주세요.');return}if(new Set(rows.map(x=>x.type+':'+x.name.toLowerCase())).size!==rows.length){alert('같은 종류와 이름의 결제수단이 이미 있습니다.');return}if(rows.some(p=>p.settlementAccountId&&!rows.some(a=>a.id===p.settlementAccountId&&a.type==='account'))){alert('출금 계좌 연결을 먼저 해제해 주세요.');return}const previous=JSON.parse(JSON.stringify(state));state.paymentMethods=rows;if(saveDestructiveChange(previous)){closeModal($('paymentMethodsModal'));modalDrafts.delete($('paymentMethodsModal'));}};
+$('paymentMethodsSave').onclick=()=>{
+  if(!cloudUser||!accountReady||!$('paymentMethodsModal').classList.contains('show'))return;
+  const rows=[...$('paymentMethodsRows').children].map(row=>{
+    const type=row.querySelector('.pm-type').value,day=row.querySelector('.pm-cutoff').value,start=row.querySelector('.pm-range-start').value,end=row.querySelector('.pm-range-end').value;
+    return {id:row.dataset.methodId,name:row.querySelector('.pm-name').value.trim(),type,cutoffDay:type==='credit'&&day!==''?Number(day):null,billingRange:type==='credit'&&(start||end)?{start,end}:null,settlementAccountId:type==='credit'?row.querySelector('.pm-account').value:'',balanceOffset:type!=='credit'&&readMoneyInput(row.querySelector('.pm-balance'))!==''?Number(readMoneyInput(row.querySelector('.pm-balance')))-accountMovement(row.dataset.methodId):null};
+  });
+  if(rows.some(x=>x.balanceOffset!==null&&!Number.isSafeInteger(x.balanceOffset))){alert('잔액은 정수로 입력해 주세요.');return;}
+  if(rows.some(x=>x.cutoffDay!==null&&(!Number.isInteger(x.cutoffDay)||x.cutoffDay<1||x.cutoffDay>31))){alert('청구 마감일은 1~31일 사이의 정수로 입력해 주세요.');return;}
+  if(rows.some(x=>x.billingRange&&(!validCreditDate(x.billingRange.start)||!validCreditDate(x.billingRange.end)||x.billingRange.start>x.billingRange.end))){alert('청구 시작일과 종료일을 확인해 주세요.');return;}
+  if(rows.some(x=>!x.name)){alert('결제수단 이름을 입력해 주세요.');return;}
+  if(new Set(rows.map(x=>x.type+':'+x.name.toLowerCase())).size!==rows.length){alert('같은 종류와 이름의 결제수단이 이미 있습니다.');return;}
+  if(rows.some(p=>p.settlementAccountId&&!rows.some(a=>a.id===p.settlementAccountId&&a.type==='account'))){alert('출금 계좌 연결을 먼저 해제해 주세요.');return;}
+  const previous=JSON.parse(JSON.stringify(state));state.paymentMethods=rows;
+  if(saveDestructiveChange(previous)){closeModal($('paymentMethodsModal'));modalDrafts.delete($('paymentMethodsModal'));}
+};
 
+$('creditSettleSave').onclick=()=>{if(commitCreditSettlement(creditSettlementDraft,selectedSettlementIds(),$('creditSettleDate').value,$('creditSettleMemo').value,$('creditSettleAccount').value))closeModal($('creditSettleModal'));};
 const openModals=[];
 const modalTriggers=new WeakMap();
 function topModal(){return openModals.at(-1);}
@@ -1546,7 +1728,7 @@ function treeLedgerEntries(){
 function calendarLedgerEntries(month){
   return [...ledgerMonthEntries(month),...fixedLedgerEntries(month),
     ...plannedLedgerEntries().filter(row=>row.date.startsWith(month+'-')),
-    ...treeLedgerEntries().filter(row=>row.date.startsWith(month+'-'))];
+    ...treeLedgerEntries().filter(row=>row.date.startsWith(month+'-')),...creditRepaymentLedgerEntries(month)];
 }
 const koreanFixedHolidays={'01-01':'신정','03-01':'삼일절','05-05':'어린이날','06-06':'현충일','08-15':'광복절','10-03':'개천절','10-09':'한글날','12-25':'크리스마스'};
 // Confirmed lunar dates, election day and substitute holidays for 2026–2027.
@@ -1581,15 +1763,15 @@ function renderLedger(){
   const [y,m]=month.split('-').map(Number),days=new Date(y,m,0).getDate(),start=new Date(y,m-1,1).getDay();
   const daily=new Map();
   for(const entry of calendarLedgerEntries(month)){
-    if(!daily.has(entry.date))daily.set(entry.date,{income:0,expense:0,tree:0});
+    if(!daily.has(entry.date))daily.set(entry.date,{income:0,expense:0,tree:0,repayment:0});
     const sum=daily.get(entry.date);
     if(entry.type==='expense'||entry.type==='income')sum[entry.type]+=nonneg(entry.amount);
-    if(entry.source==='tree')sum.tree+=nonneg(entry.amount);
+    if(entry.source==='tree')sum.tree+=nonneg(entry.amount);if(entry.source==='credit-repayment')sum.repayment+=nonneg(entry.amount);
   }
   let html=['일','월','화','수','목','금','토'].map(day=>`<div class="week-day ${day==='일'?'holiday':day==='토'?'saturday':''}">${day}</div>`).join('')+'<div></div>'.repeat(start);
   for(let day=1;day<=days;day++){
     const date=`${month}-${String(day).padStart(2,'0')}`,totals=daily.get(date)||{},holiday=koreanHoliday(date),weekday=(start+day-1)%7;
-    html+=`<button type="button" class="calendar-day ${holiday||weekday===0?'holiday':weekday===6?'saturday':''}" data-ledger-day="${date}" ${date===today?'aria-current="date"':''} aria-pressed="${date===selectedLedgerDay}" aria-label="${date===today?'오늘 · ':''}${ledgerDateLabel(date)}${holiday?' '+holiday:''}${totals.income?' 수입 '+won(totals.income):''}${totals.expense?' 지출 '+won(totals.expense):''}${totals.tree?' · 트리머니 저축 '+won(totals.tree):''}"><span class="calendar-day-heading"><span class="day-number">${day}</span>${holiday?`<span class="holiday-name" title="${holiday}">${holiday}</span>`:''}</span>${calendarAmountMarkup(totals.income)}${calendarAmountMarkup(totals.expense,true)}</button>`;
+    html+=`<button type="button" class="calendar-day ${holiday||weekday===0?'holiday':weekday===6?'saturday':''}" data-ledger-day="${date}" ${date===today?'aria-current="date"':''} aria-pressed="${date===selectedLedgerDay}" aria-label="${date===today?'오늘 · ':''}${ledgerDateLabel(date)}${holiday?' '+holiday:''}${totals.income?' 수입 '+won(totals.income):''}${totals.expense?' 지출 '+won(totals.expense):''}${totals.tree?' · 트리머니 저축 '+won(totals.tree):''}${totals.repayment?' · 카드 상환 '+won(totals.repayment):''}"><span class="calendar-day-heading"><span class="day-number">${day}</span>${holiday?`<span class="holiday-name" title="${holiday}">${holiday}</span>`:''}</span>${calendarAmountMarkup(totals.income)}${calendarAmountMarkup(totals.expense,true)}${totals.repayment?'<small class="calendar-repayment" title="카드 상환 '+won(totals.repayment)+'">✓ 상환</small>':''}</button>`;
   }
   $('ledgerCalendar').innerHTML=html;
   $('ledgerCalendar').querySelectorAll('[data-ledger-day]').forEach(button=>button.onclick=()=>{
@@ -1623,12 +1805,12 @@ function renderLedgerDay(){
     if(entry.date!==ledgerSelectedDate)continue;
     const type=entry.type==='income'?'수입':'지출';
     const card=methods.find(method=>method.id===entry.paymentMethodId&&method.type==='credit');
-    const label=entry.source==='tree'?'지출 · 트리머니':card||entry.method==='credit'||entry.paymentMethodType==='credit'?(card?.name||entry.paymentMethodName||'신용카드')+' · '+type:type;
+    const label=entry.source==='credit-repayment'?'신용카드 상환 · 현금 이동':entry.source==='tree'?'지출 · 트리머니':card||entry.method==='credit'||entry.paymentMethodType==='credit'?(card?.name||entry.paymentMethodName||'신용카드')+' · '+type:type;
     if(!groups.has(label))groups.set(label,[]);
     groups.get(label).push(entry);
   }
   const groupRank=label=>label==='수입'?0:label==='지출'?1:label==='지출 · 트리머니'?2:3;
-  const markup=[...groups].sort(([a],[b])=>groupRank(a)-groupRank(b)).map(([label,rows])=>`<details class="detail-block ledger-group" data-group="${esc(label)}"><summary class="line detail-total"><strong>${esc(label)}</strong><strong>${won(rows.reduce((sum,entry)=>sum+nonneg(entry.amount),0))}</strong></summary>${rows.map(x=>`<div class="ledger-entry"><div><strong>${esc(x.memo||'내역')}</strong>${x.paymentMethodName?`<small> · ${esc(x.paymentMethodName)}</small>`:''}${x.categoryName?`<small> · ${esc(x.categoryName)}</small>`:''}${x.postpaidDueDate?`<small> · ${statsDateLabel(x.postpaidDueDate)} 출금</small>`:''}</div><div><b>${won(x.amount)}</b> ${x.source==='tree'?treeRecordButtons(x.goalId,x.id):x.fixed||x.source==='plan'?linkedPaymentButtons(x):`<button class="secondary" data-ledger-edit="${esc(x.id)}">수정</button> <button class="danger" data-ledger-delete="${esc(x.id)}">삭제</button>`}</div></div>`).join('')}</details>`).join('')||'<div class="empty">이 날짜에 등록된 내역이 없습니다.</div>';
+  const markup=[...groups].sort(([a],[b])=>groupRank(a)-groupRank(b)).map(([label,rows])=>`<details class="detail-block ledger-group" data-group="${esc(label)}"><summary class="line detail-total"><strong>${esc(label)}</strong><strong>${won(rows.reduce((sum,entry)=>sum+nonneg(entry.amount),0))}</strong></summary>${rows.map(x=>`<div class="ledger-entry"><div><strong>${esc(x.memo||'내역')}</strong>${x.paymentMethodName?`<small> · ${esc(x.paymentMethodName)}</small>`:''}${x.categoryName?`<small> · ${esc(x.categoryName)}</small>`:''}${creditRecordForEntry(x)?'<small class="payment-date">✓ 상환 완료 · '+statsDateLabel(paymentDisplayDate(creditRecordForEntry(x),creditRecordForEntry(x).month))+'</small>':''}${x.postpaidDueDate?`<small> · ${statsDateLabel(x.postpaidDueDate)} 출금</small>`:''}</div><div><b>${won(x.amount)}</b> ${creditRecordForEntry(x)?'<button class="secondary" data-credit-edit="'+esc(creditRecordForEntry(x).recordKey)+'">상환 기록 수정</button>':x.source==='credit-repayment'?'<button class="secondary" data-credit-edit="'+esc(x.recordId)+'">수정</button> <button class="danger" data-credit-undo="'+esc(x.recordId)+'">삭제</button>':x.source==='tree'?treeRecordButtons(x.goalId,x.id):x.fixed||x.source==='plan'?linkedPaymentButtons(x):`<button class="secondary" data-ledger-edit="${esc(x.id)}">수정</button> <button class="danger" data-ledger-delete="${esc(x.id)}">삭제</button>`}</div></div>`).join('')}</details>`).join('')||'<div class="empty">이 날짜에 등록된 내역이 없습니다.</div>';
   for(const container of [$('ledgerEntries'),$('ledgerInlineEntries')]){
     const openGroups=new Set();
     if(container.dataset.date===ledgerSelectedDate){
@@ -1637,7 +1819,7 @@ function renderLedgerDay(){
     container.innerHTML=markup;
     container.dataset.date=ledgerSelectedDate;
     for(const group of container.querySelectorAll('.ledger-group'))group.open=openGroups.has(group.dataset.group);
-    bindTreeRecordButtons(container);
+    bindTreeRecordButtons(container);bindCreditSettlement(container);
     container.querySelectorAll('[data-linked-edit]').forEach(button=>button.onclick=()=>openActualEdit(button.dataset.recordId,button.dataset.recordMonth,button.dataset.linkedEdit));
     container.querySelectorAll('[data-linked-delete]').forEach(button=>button.onclick=()=>deleteLinkedPayment(button.dataset.linkedDelete,button.dataset.recordId,button.dataset.recordMonth));
   }
@@ -1891,18 +2073,18 @@ function updateLedgerDateDisplay(){$('ledgerDateDisplay').textContent=ledgerDate
 $('lDate').addEventListener('input',updateLedgerDateDisplay);
 function editLedgerEntry(id){const e=(state.ledgerEntries||[]).find(x=>x.id===id);if(!e||!accountReady)return;if(e.type==='expense'&&((e.method==='credit'&&creditEntryPaid(e))||(e.method==='postpaid'&&postpaidPosted(e)))){alert('상환 또는 납부 완료를 먼저 취소해 주세요.');return}openLedgerEntry(true);editingLedgerId=id;$('lDate').value=e.date;updateLedgerDateDisplay();$('lType').value=e.type;$('lMethod').value=e.method==='cash'?'debit':e.method;$('lAmount').value=formatMoneyInput(e.amount);$('lMemo').value=e.memo||'';fillLedgerCategoryOptions(e.type,e.categoryId);$('lTransportType').value=e.method==='postpaid'?'postpaid':'fuel';$('lCategoryWrap').style.display='';$('lMethodWrap').style.display=e.type==='expense'?'':'none';updateLedgerTransportUI();refreshLedgerPaymentMethods(e.paymentMethodId||'');if(e.paymentMethodId&&!$('lPaymentMethod').value){$('lPaymentMethod').add(new Option(e.paymentMethodName||'삭제된 결제수단',e.paymentMethodId));$('lPaymentMethod').value=e.paymentMethodId;}modalDrafts.set($('ledgerModal'),modalSnapshot($('ledgerModal')));}
 function openLedgerEntry(edit=false){editingLedgerId=null;$('lDate').value=ledgerSelectedDate;updateLedgerDateDisplay();$('lType').value='expense';$('lMethod').value='debit';$('lAmount').value='';$('lMemo').value='';fillLedgerCategoryOptions('expense');$('lCategoryWrap').style.display='';$('lMethodWrap').style.display='';$('lTransportType').value='fuel';updateLedgerTransportUI();refreshLedgerPaymentMethods('');openProtectedModal('ledgerModal');if(edit!==true)restoreLedgerDraft()}
-function updateLedgerTransportUI(){const currentCategory=$('lCategory').value,original=(state.ledgerEntries||[]).find(entry=>entry.id===editingLedgerId);const customPostpaid=ledgerCategoryChildren().some(child=>child.id===currentCategory&&child.groupId==='postpaid')||Boolean(original?.categoryId===currentCategory&&original.postpaidDueDate);const isExpense=$('lType').value==='expense',isTransport=isExpense&&(isTransportLedgerCategory(currentCategory)||Boolean(original?.categoryId===currentCategory&&original.method==='postpaid'&&!original.postpaidDueDate));$('lTransportWrap').style.display=isTransport?'':'none';if(isExpense&&customPostpaid){$('lMethod').value='postpaid'}else if(isTransport){$('lMethod').value=$('lTransportType').value==='postpaid'?'postpaid':'debit'}else if($('lMethod').value==='postpaid')$('lMethod').value='debit';$('lMethod').disabled=isExpense&&customPostpaid;[...$('lMethod').options].forEach(o=>o.hidden=o.value==='postpaid'&&!customPostpaid);if(isTransport)$('lTransportType').value=$('lMethod').value==='postpaid'?'postpaid':'fuel';refreshLedgerPaymentMethods()}
+function updateLedgerTransportUI(){const currentCategory=$('lCategory').value,original=(state.ledgerEntries||[]).find(entry=>entry.id===editingLedgerId);const customPostpaid=ledgerCategoryChildren().some(child=>child.id===currentCategory&&child.groupId==='postpaid')||Boolean(original?.categoryId===currentCategory&&original.postpaidDueDate);const isExpense=$('lType').value==='expense',isTransport=isExpense&&(isTransportLedgerCategory(currentCategory)||Boolean(original?.categoryId===currentCategory&&original.method==='postpaid'&&!original.postpaidDueDate));$('lTransportWrap').style.display=isTransport?'':'none';if(isExpense&&customPostpaid){$('lMethod').value='postpaid'}else if(isTransport){$('lMethod').value=$('lTransportType').value==='postpaid'?'postpaid':$('lMethod').value==='credit'?'credit':'debit'}else if($('lMethod').value==='postpaid')$('lMethod').value='debit';$('lMethod').disabled=isExpense&&customPostpaid;[...$('lMethod').options].forEach(o=>o.hidden=o.value==='postpaid'&&!customPostpaid);if(isTransport)$('lTransportType').value=$('lMethod').value==='postpaid'?'postpaid':'fuel';refreshLedgerPaymentMethods()}
 let ledgerSaving=false;
 function saveLedgerEntry(){if(ledgerSaving||!cloudUser||!accountReady||!$('ledgerModal').classList.contains('show'))return;let date=$('lDate').value,type=$('lType').value,method=$('lMethod').value,raw=readMoneyInput($('lAmount')),amount=Number(raw);if(!/^\d{4}-(0[1-9]|1[0-2])-([0-2]\d|3[01])$/.test(date)||Number.isNaN(new Date(date+'T12:00').getTime())||!raw||!Number.isSafeInteger(amount)||amount<=0){alert('올바른 날짜와 1원 이상의 정수 금액을 입력해 주세요.');return}const editingEntry=editingLedgerId?(state.ledgerEntries||[]).find(entry=>entry.id===editingLedgerId):null;const categoryId=$('lCategory').value,child=ledgerCategoryChildren().find(item=>item.id===categoryId);
 if(type==='expense'&&(child?.groupId==='postpaid'||(categoryId===editingEntry?.categoryId&&editingEntry.postpaidDueDate))){method='postpaid'}
-else if(type==='expense'&&(isTransportLedgerCategory(categoryId)||Boolean(editingEntry?.categoryId===categoryId&&editingEntry.method==='postpaid'&&!editingEntry.postpaidDueDate))){method=$('lTransportType').value==='postpaid'?'postpaid':'debit'}else if(method==='postpaid')method='debit';if(type==='expense'&&method==='postpaid'&&child?.groupId!=='postpaid'&&!editingEntry?.postpaidDueDate&&transportPaid(monthAdd(date.slice(0,7),1))){alert('다음 달 후불 교통비가 이미 납부 완료되었습니다.');return}const old=editingLedgerId?(state.ledgerEntries||[]).find(e=>e.id===editingLedgerId):null;if(editingLedgerId&&!old)return;if(old&&old.type==='expense'&&((old.method==='credit'&&creditEntryPaid(old))||(old.method==='postpaid'&&postpaidPosted(old)))){alert('기존 상환 또는 납부 완료를 먼저 취소해 주세요.');return}let entry={id:old?.id||id(),registeredAt:old?(old.registeredAt||old.recordedAt||old.createdAt):new Date().toISOString(),date,type,method:type==='income'?'cash':method,amount,categoryId,categoryName:ledgerCategoryLabel(categoryId),categoryRoot:ledgerCategoryRoot(categoryId)?.name||'기타',memo:$('lMemo').value.trim()};
+else if(type==='expense'&&(isTransportLedgerCategory(categoryId)||Boolean(editingEntry?.categoryId===categoryId&&editingEntry.method==='postpaid'&&!editingEntry.postpaidDueDate))){method=$('lTransportType').value==='postpaid'?'postpaid':method==='credit'?'credit':'debit'}else if(method==='postpaid')method='debit';if(type==='expense'&&method==='postpaid'&&child?.groupId!=='postpaid'&&!editingEntry?.postpaidDueDate&&transportPaid(monthAdd(date.slice(0,7),1))){alert('다음 달 후불 교통비가 이미 납부 완료되었습니다.');return}const old=editingLedgerId?(state.ledgerEntries||[]).find(e=>e.id===editingLedgerId):null;if(editingLedgerId&&!old)return;if(old&&old.type==='expense'&&((old.method==='credit'&&creditEntryPaid(old))||(old.method==='postpaid'&&postpaidPosted(old)))){alert('기존 상환 또는 납부 완료를 먼저 취소해 주세요.');return}let entry={id:old?.id||id(),registeredAt:old?(old.registeredAt||old.recordedAt||old.createdAt):new Date().toISOString(),date,type,method:type==='income'?'cash':method,amount,categoryId,categoryName:ledgerCategoryLabel(categoryId),categoryRoot:ledgerCategoryRoot(categoryId)?.name||'기타',memo:$('lMemo').value.trim()};
 if(old?.categoryId===categoryId&&old.legacyBudgetCategoryId)entry.legacyBudgetCategoryId=old.legacyBudgetCategoryId;
 if(type==='expense'&&method==='postpaid'&&(child?.groupId==='postpaid'||old?.categoryId===categoryId&&old.postpaidDueDate)){
   if(old?.categoryId===categoryId&&old.legacyPostpaidCategoryId)entry.legacyPostpaidCategoryId=old.legacyPostpaidCategoryId;
   entry.postpaidDueDate=old?.date===date&&old.categoryId===categoryId&&old.postpaidDueDate||postpaidDueDate(date,child?.payDay||old?.postpaidPayDay||Number(old?.postpaidDueDate?.slice(8))||1);
   entry.postpaidPayDay=child?.payDay||old?.postpaidPayDay||Number(old?.postpaidDueDate?.slice(8))||1;
   if(postpaidPosted(entry)){alert('이 후불 카드의 납부 완료를 먼저 취소해 주세요.');return;}
-}const payment=(state.paymentMethods||[]).find(p=>p.id===$('lPaymentMethod').value);if(payment){entry.paymentMethodId=payment.id;entry.paymentMethodName=payment.name;entry.paymentMethodType=payment.type;}if(old&&!payment&&old.paymentMethodId===$('lPaymentMethod').value&&old.method===entry.method){entry.paymentMethodId=old.paymentMethodId;entry.paymentMethodName=old.paymentMethodName;entry.paymentMethodType=old.paymentMethodType;}if(entry.method==='credit'){entry.creditBillingMonth=old?.method==='credit'&&old.date===date&&old.paymentMethodId===entry.paymentMethodId?creditMonthFor(old):newCreditMonth(date,payment);}if(entry.method==='credit'&&creditEntryPaid(entry)){alert('이미 상환 처리된 내역입니다.');return}let delta=ledgerCashDelta(entry)-(old?ledgerCashDelta(old):0);if(state.settings.balance+delta<0){alert('현재 잔액보다 체크카드 지출액이 큽니다. 실제 잔액을 확인해 주세요.');return}const previous=JSON.stringify(state),previousMonth=selectedMonth,previousView=$('viewMonth').value,previousLedgerMonth=ledgerViewedMonth,previousLedgerDate=ledgerSelectedDate;const button=$('ledgerSave');ledgerSaving=true;button.disabled=true;button.textContent='저장 중…';try{syncAnchor();state.settings.balance+=delta;if(old)state.ledgerEntries=state.ledgerEntries.map(e=>e.id===old.id?entry:e);else state.ledgerEntries.push(entry);ledgerViewedMonth=date.slice(0,7);ledgerSelectedDate=date;try{localStorage.setItem(KEY+':'+cloudUser.id,JSON.stringify(state));}catch(e){state=JSON.parse(previous);selectedMonth=previousMonth;$('viewMonth').value=previousView;ledgerViewedMonth=previousLedgerMonth;ledgerSelectedDate=previousLedgerDate;persistLedgerDraft();alert('기기 저장에 실패했습니다. 거래는 반영되지 않았습니다. 저장 공간을 확인한 뒤 다시 시도해 주세요.');return;}if(!old)clearLedgerDraft();editingLedgerId=null;selectedLedgerDay=date;closeModal($('ledgerModal'));modalDrafts.delete($('ledgerModal'));queueCloudSave();render();}finally{ledgerSaving=false;button.disabled=false;button.textContent='저장'}}
+}const payment=(state.paymentMethods||[]).find(p=>p.id===$('lPaymentMethod').value);if(payment){entry.paymentMethodId=payment.id;entry.paymentMethodName=payment.name;entry.paymentMethodType=payment.type;}if(old&&!payment&&old.paymentMethodId===$('lPaymentMethod').value&&old.method===entry.method){entry.paymentMethodId=old.paymentMethodId;entry.paymentMethodName=old.paymentMethodName;entry.paymentMethodType=old.paymentMethodType;}if(entry.method==='credit'){entry.creditBillingMonth=old?.method==='credit'&&old.date===date&&old.paymentMethodId===entry.paymentMethodId?storedCreditMonth(old):newCreditMonth(date,payment);}if(entry.method==='credit'&&creditEntryPaid(entry)){alert('이미 상환 처리된 내역입니다.');return}let delta=ledgerCashDelta(entry)-(old?ledgerCashDelta(old):0);if(state.settings.balance+delta<0){alert('현재 잔액보다 체크카드 지출액이 큽니다. 실제 잔액을 확인해 주세요.');return}const previous=JSON.stringify(state),previousMonth=selectedMonth,previousView=$('viewMonth').value,previousLedgerMonth=ledgerViewedMonth,previousLedgerDate=ledgerSelectedDate;const button=$('ledgerSave');ledgerSaving=true;button.disabled=true;button.textContent='저장 중…';try{syncAnchor();state.settings.balance+=delta;if(old)state.ledgerEntries=state.ledgerEntries.map(e=>e.id===old.id?entry:e);else state.ledgerEntries.push(entry);ledgerViewedMonth=date.slice(0,7);ledgerSelectedDate=date;try{localStorage.setItem(KEY+':'+cloudUser.id,JSON.stringify(state));}catch(e){state=JSON.parse(previous);selectedMonth=previousMonth;$('viewMonth').value=previousView;ledgerViewedMonth=previousLedgerMonth;ledgerSelectedDate=previousLedgerDate;persistLedgerDraft();alert('기기 저장에 실패했습니다. 거래는 반영되지 않았습니다. 저장 공간을 확인한 뒤 다시 시도해 주세요.');return;}if(!old)clearLedgerDraft();editingLedgerId=null;selectedLedgerDay=date;closeModal($('ledgerModal'));modalDrafts.delete($('ledgerModal'));queueCloudSave();render();}finally{ledgerSaving=false;button.disabled=false;button.textContent='저장'}}
 $('homeTab').onclick=()=>showPage('home');
 $('assetTab').onclick=()=>showPage('asset');
 $('ledgerTab').onclick=()=>showPage('ledger');
