@@ -590,14 +590,24 @@ function ledgerMonthEntries(key){return (state.ledgerEntries||[]).filter(x=>x.da
 function allowanceDebitSpent(key){return ledgerMonthEntries(key).filter(x=>x.type==='expense'&&x.method==='debit'&&(budgetTrackingId(x)==='allowance')).reduce((sum,x)=>sum+nonneg(x.amount),0)}
 function ledgerSums(key){let rows=ledgerMonthEntries(key);return {debit:rows.filter(x=>x.type==='expense'&&x.method==='debit').reduce((n,x)=>n+nonneg(x.amount),0),credit:rows.filter(x=>x.type==='expense'&&x.method==='credit').reduce((n,x)=>n+nonneg(x.amount),0),income:rows.filter(x=>x.type==='income').reduce((n,x)=>n+nonneg(x.amount),0)}}
 function creditDue(key){return creditGroups(key).reduce((sum,group)=>sum+group.amount,0);}
+// Keep the original stored month for historical, unlinked settlement records only.
 function storedCreditMonth(entry){return entry.creditBillingMonth||monthAdd(entry.date.slice(0,7),1);}
 function matchingCreditRange(date,card){const r=card?.billingRange;return r?.start&&r?.end&&date>=r.start&&date<=r.end?r:null;}
+// Existing manual ranges intentionally repay in the following month unless explicitly changed.
+function manualCreditMonth(range){return monthAdd(range.end.slice(0,7),range.repayMonthOffset===0?0:1);}
 function creditMonthFor(entry,profile=state){
   const card=(profile.paymentMethods||[]).find(c=>c.id===entry.paymentMethodId&&c.type==='credit');
-  const range=matchingCreditRange(entry.date,card);
-  return range?monthAdd(range.end.slice(0,7),1):card?newCreditMonth(entry.date,{...card,billingRange:null}):storedCreditMonth(entry);
+  if(card)return newCreditMonth(entry.date,card);
+  // An unassigned card uses month-end cutoff; a deleted card's saved cycle is kept
+  // because its former cutoff/custom range cannot safely be inferred.
+  return entry.paymentMethodId&&entry.creditBillingMonth?storedCreditMonth(entry):newCreditMonth(entry.date,null);
 }
-function newCreditMonth(date,card){const month=date.slice(0,7),day=Number(date.slice(8,10));const range=matchingCreditRange(date,card);return range?monthAdd(range.end.slice(0,7),1):monthAdd(month,Number.isInteger(card?.cutoffDay)&&day>card.cutoffDay?2:1);}
+function newCreditMonth(date,card){
+  const range=matchingCreditRange(date,card);
+  if(range)return manualCreditMonth(range);
+  const month=date.slice(0,7),raw=Number(card?.cutoffDay),cutoff=Number.isInteger(raw)&&raw>=1&&raw<=31?raw:31;
+  return date<=creditDueDate(month,cutoff)?month:monthAdd(month,1);
+}
 function cardSettlementHistory(cardId,profile=state){
   return Object.entries(profile.cardCreditPayments||{}).flatMap(([month,rows])=>rows.filter(row=>row.id===cardId).map(row=>({...row,month}))).sort((a,b)=>a.month.localeCompare(b.month)||String(a.paidAt||'').localeCompare(String(b.paidAt||'')));
 }
@@ -607,12 +617,14 @@ function creditRegisteredAfter(entry,record){
   if(Number.isFinite(registered))return registered>Date.parse(record.paidAt);
   return entry.date>statsDate(new Date(record.paidAt));
 }
+function legacyCreditRecordMatches(entry,record,month){
+  return entry.creditBillingRuleVersion!==2&&storedCreditMonth(entry)===month&&!creditRegisteredAfter(entry,record);
+}
 function creditEntryPaid(entry,profile=state,history=cardSettlementHistory(entry.paymentMethodId||'',profile)){
-  const month=storedCreditMonth(entry);
-  const legacy=profile.creditPayments?.[month];
-  if(legacy&&!creditRegisteredAfter(entry,legacy))return true;
+  const month=storedCreditMonth(entry),legacy=profile.creditPayments?.[month];
+  if(legacy&&legacyCreditRecordMatches(entry,legacy,month))return true;
   return history.some(record=>
-    Array.isArray(record.entryIds)?record.entryIds.includes(entry.id):record.month===month&&!creditRegisteredAfter(entry,record)
+    Array.isArray(record.entryIds)?record.entryIds.includes(entry.id):legacyCreditRecordMatches(entry,record,record.month)
   );
 }
 function creditDueDate(month,day){
@@ -699,7 +711,7 @@ function creditRecords(profile=state){
 }
 function creditRecordForEntry(entry){
   if(entry.type!=='expense'||entry.method!=='credit')return null;
-  return creditRecords().find(r=>r.legacy?storedCreditMonth(entry)===r.month&&!creditRegisteredAfter(entry,r):r.id===(entry.paymentMethodId||'')&&(Array.isArray(r.entryIds)?r.entryIds.includes(entry.id):r.month===storedCreditMonth(entry)&&!creditRegisteredAfter(entry,r)));
+  return creditRecords().find(r=>r.legacy?legacyCreditRecordMatches(entry,r,r.month):r.id===(entry.paymentMethodId||'')&&(Array.isArray(r.entryIds)?r.entryIds.includes(entry.id):legacyCreditRecordMatches(entry,r,r.month)));
 }
 const creditSelected=new Set(),creditOpenGroups=new Set();
 let creditHistoryOpen=false;
@@ -750,19 +762,31 @@ function openCreditSettlement(group,ids,record=null){
   openProtectedModal('creditSettleModal');
 }
 function selectedSettlementIds(){return [...$('creditSettleRows').querySelectorAll('input:checked')].map(e=>e.value);}
+function creditSettlementCandidate(record,profile=state){
+  if(!Array.isArray(record.entryIds)||!record.entryIds.length)return null;
+  const linked=(profile.ledgerEntries||[]).filter(e=>record.entryIds.includes(e.id));
+  if(linked.length!==record.entryIds.length||linked.some(e=>(e.paymentMethodId||'')!==record.id||e.method!=='credit'||e.type!=='expense'))return null;
+  const months=new Set(linked.map(e=>creditMonthFor(e,profile)));
+  // If a historical batch now spans multiple cycles, keep its linked entries
+  // editable but do not silently include transactions from another cycle.
+  if(months.size!==1)return null;
+  const month=[...months][0];
+  return outstandingCreditGroups(profile).find(g=>g.id===record.id&&g.month===month)||null;
+}
 function openCreditSettlementRecord(key){
   const record=creditRecords().find(r=>r.recordKey===key);if(!record)return;
-  const candidate=outstandingCreditGroups().find(g=>g.id===record.id&&g.month===record.month);
+  const candidate=creditSettlementCandidate(record);
   const entries=[...(state.ledgerEntries||[]).filter(e=>record.entryIds?.includes(e.id)),...(candidate?.entries||[])];
   openCreditSettlement({id:record.id,month:record.month,name:record.name||'신용카드',entries:[...new Map(entries.map(e=>[e.id,e])).values()]},record.entryIds||[],record);
 }
 function commitCreditSettlement(draft,ids,date,memo,accountId){
   if(!draft||!accountReady||!cloudUser)return false;
   const {group,record:old}=draft,record=old?creditRecords().find(r=>r.recordKey===old.recordKey):null;
-  if(old&&!record){alert('기록이 변경되었습니다. 다시 열어 주세요.');return false;}
+  if(old&&(!record||record.month!==group.month||record.id!==group.id)){alert('기록이 변경되었습니다. 다시 열어 주세요.');return false;}
   if(!validCreditDate(date)||date>statsDate(new Date())||!memo.trim()){alert('상환 날짜 및 이름을 확인해 주세요.');return false;}
   const legacy=record&&!Array.isArray(record.entryIds);
-  const allowed=new Set([...(record?.entryIds||[]),...outstandingCreditGroups().filter(g=>g.id===group.id&&g.month===group.month).flatMap(g=>g.entryIds)]);
+  const candidate=record?creditSettlementCandidate(record):outstandingCreditGroups().find(g=>g.id===group.id&&g.month===group.month);
+  const allowed=new Set([...(record?.entryIds||[]),...(candidate?.entryIds||[])]);
   const selected=[...new Set(ids)];
   if(!legacy&&(!selected.length||selected.some(x=>!allowed.has(x)))){alert('상환할 거래를 선택해 주세요. 또는 내역이 변경되었으니 다시 열어 주세요.');return false;}
   const entries=(state.ledgerEntries||[]).filter(e=>selected.includes(e.id));
@@ -1577,13 +1601,13 @@ function refreshSettlementAccountOptions(){
 }
 function addPaymentMethodRow(item={}){
   const row=document.createElement('div');row.className='card';row.dataset.methodId=item.id||id();row.dataset.initialAccount=item.settlementAccountId||'';row.style.marginBottom='10px';
-  row.innerHTML=`<label>이름<input class="pm-name" maxlength="50" placeholder="결제수단 이름 입력"></label><label>종류<select class="pm-type"><option value="credit">신용카드</option><option value="debit">체크카드</option><option value="account">은행 계좌</option><option value="cash">현금</option></select></label><div class="pm-cutoff-wrap"><label for="cutoff-${esc(row.dataset.methodId)}">전월 청구 마감일 (선택)</label><div class="pm-date-line"><div class="day-unit"><input id="cutoff-${esc(row.dataset.methodId)}" class="pm-cutoff" type="number" min="1" max="31" step="1" placeholder="말일"><span>일</span></div><button type="button" class="secondary pm-range-toggle" aria-label="청구 기간 직접 선택" title="청구 기간 직접 선택"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg></button></div><div class="pm-range" hidden><label>시작일<input class="pm-range-start" type="date"></label><label>종료일<input class="pm-range-end" type="date"></label><small class="pm-range-preview"></small><button type="button" class="secondary pm-range-clear">범위 해제 (매월 마감일 사용)</button></div></div><label class="pm-account-wrap">카드 대금 출금 계좌<select class="pm-account"></select></label><label class="pm-balance-wrap">현재 개별 잔액 (선택)<input class="pm-balance" type="text" inputmode="text" data-money-input placeholder="미설정"></label><button type="button" class="secondary pm-remove">삭제</button>`;
+  row.innerHTML=`<label>이름<input class="pm-name" maxlength="50" placeholder="결제수단 이름 입력"></label><label>종류<select class="pm-type"><option value="credit">신용카드</option><option value="debit">체크카드</option><option value="account">은행 계좌</option><option value="cash">현금</option></select></label><div class="pm-cutoff-wrap"><label for="cutoff-${esc(row.dataset.methodId)}">매월 청구 마감일 (선택)</label><small class="muted">마감일 당일까지는 해당 월, 다음 날부터는 다음 월에 상환</small><div class="pm-date-line"><div class="day-unit"><input id="cutoff-${esc(row.dataset.methodId)}" class="pm-cutoff" type="number" min="1" max="31" step="1" placeholder="말일"><span>일</span></div><button type="button" class="secondary pm-range-toggle" aria-label="청구 기간 직접 선택" title="청구 기간 직접 선택"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg></button></div><div class="pm-range" hidden><label>시작일<input class="pm-range-start" type="date"></label><label>종료일<input class="pm-range-end" type="date"></label><label>직접 지정 기간의 상환월<select class="pm-range-month"><option value="0">종료일이 속한 달</option><option value="1">종료일 다음 달</option></select></label><small class="pm-range-preview"></small><button type="button" class="secondary pm-range-clear">범위 해제 (매월 마감일 사용)</button></div></div><label class="pm-account-wrap">카드 대금 출금 계좌<select class="pm-account"></select></label><label class="pm-balance-wrap">현재 개별 잔액 (선택)<input class="pm-balance" type="text" inputmode="text" data-money-input placeholder="미설정"></label><button type="button" class="secondary pm-remove">삭제</button>`;
   row.querySelector('.pm-name').value=item.name||'';row.querySelector('.pm-type').value=item.type||'credit';row.querySelector('.pm-cutoff').value=item.cutoffDay||'';row.querySelector('.pm-balance').value=formatMoneyInput(accountBalance(item)??'');
-  const range=row.querySelector('.pm-range'),start=row.querySelector('.pm-range-start'),end=row.querySelector('.pm-range-end'),preview=row.querySelector('.pm-range-preview'),toggle=row.querySelector('.pm-range-toggle');
-  start.value=item.billingRange?.start||'';end.value=item.billingRange?.end||'';range.hidden=!start.value&&!end.value;
-  const refreshRange=()=>{toggle.setAttribute('aria-expanded',String(!range.hidden));preview.textContent=start.value&&end.value&&start.value<=end.value?monthName(monthAdd(end.value.slice(0,7),1))+' 상환 예정 · 범위 밖은 매월 마감일 적용':'시작일과 종료일을 선택해 주세요.';};
-  toggle.onclick=()=>{range.hidden=!range.hidden;refreshRange();};start.onchange=end.onchange=refreshRange;
-  row.querySelector('.pm-range-clear').onclick=()=>{start.value=end.value='';range.hidden=true;refreshRange();};refreshRange();
+  const range=row.querySelector('.pm-range'),start=row.querySelector('.pm-range-start'),end=row.querySelector('.pm-range-end'),rangeMonth=row.querySelector('.pm-range-month'),preview=row.querySelector('.pm-range-preview'),toggle=row.querySelector('.pm-range-toggle');
+  start.value=item.billingRange?.start||'';end.value=item.billingRange?.end||'';rangeMonth.value=item.billingRange?.repayMonthOffset===0?'0':'1';range.hidden=!start.value&&!end.value;
+  const refreshRange=()=>{toggle.setAttribute('aria-expanded',String(!range.hidden));preview.textContent=start.value&&end.value&&start.value<=end.value?monthName(manualCreditMonth({end:end.value,repayMonthOffset:Number(rangeMonth.value)}))+' 상환 예정 · 범위 밖은 매월 마감일 적용':'시작일과 종료일을 선택해 주세요.';};
+  toggle.onclick=()=>{range.hidden=!range.hidden;refreshRange();};start.onchange=end.onchange=rangeMonth.onchange=refreshRange;
+  row.querySelector('.pm-range-clear').onclick=()=>{start.value=end.value='';rangeMonth.value='1';range.hidden=true;refreshRange();};refreshRange();
   const updateDay=()=>{const credit=row.querySelector('.pm-type').value==='credit';row.querySelector('.pm-balance-wrap').hidden=credit;row.querySelector('.pm-account-wrap').hidden=!credit;row.querySelector('.pm-cutoff-wrap').hidden=!credit;refreshSettlementAccountOptions();};
   row.querySelector('.pm-type').onchange=updateDay;row.querySelector('.pm-name').oninput=refreshSettlementAccountOptions;
   row.querySelector('.pm-remove').onclick=()=>{row.remove();refreshSettlementAccountOptions();};$('paymentMethodsRows').append(row);updateDay();
@@ -1594,11 +1618,11 @@ $('paymentMethodsSave').onclick=()=>{
   if(!cloudUser||!accountReady||!$('paymentMethodsModal').classList.contains('show'))return;
   const rows=[...$('paymentMethodsRows').children].map(row=>{
     const type=row.querySelector('.pm-type').value,day=row.querySelector('.pm-cutoff').value,start=row.querySelector('.pm-range-start').value,end=row.querySelector('.pm-range-end').value;
-    return {id:row.dataset.methodId,name:row.querySelector('.pm-name').value.trim(),type,cutoffDay:type==='credit'&&day!==''?Number(day):null,billingRange:type==='credit'&&(start||end)?{start,end}:null,settlementAccountId:type==='credit'?row.querySelector('.pm-account').value:'',balanceOffset:type!=='credit'&&readMoneyInput(row.querySelector('.pm-balance'))!==''?Number(readMoneyInput(row.querySelector('.pm-balance')))-accountMovement(row.dataset.methodId):null};
+    return {id:row.dataset.methodId,name:row.querySelector('.pm-name').value.trim(),type,cutoffDay:type==='credit'&&day!==''?Number(day):null,billingRange:type==='credit'&&(start||end)?{start,end,repayMonthOffset:Number(row.querySelector('.pm-range-month').value)}:null,settlementAccountId:type==='credit'?row.querySelector('.pm-account').value:'',balanceOffset:type!=='credit'&&readMoneyInput(row.querySelector('.pm-balance'))!==''?Number(readMoneyInput(row.querySelector('.pm-balance')))-accountMovement(row.dataset.methodId):null};
   });
   if(rows.some(x=>x.balanceOffset!==null&&!Number.isSafeInteger(x.balanceOffset))){alert('잔액은 정수로 입력해 주세요.');return;}
   if(rows.some(x=>x.cutoffDay!==null&&(!Number.isInteger(x.cutoffDay)||x.cutoffDay<1||x.cutoffDay>31))){alert('청구 마감일은 1~31일 사이의 정수로 입력해 주세요.');return;}
-  if(rows.some(x=>x.billingRange&&(!validCreditDate(x.billingRange.start)||!validCreditDate(x.billingRange.end)||x.billingRange.start>x.billingRange.end))){alert('청구 시작일과 종료일을 확인해 주세요.');return;}
+  if(rows.some(x=>x.billingRange&&(!validCreditDate(x.billingRange.start)||!validCreditDate(x.billingRange.end)||x.billingRange.start>x.billingRange.end||![0,1].includes(x.billingRange.repayMonthOffset)))){alert('청구 시작일과 종료일을 확인해 주세요.');return;}
   if(rows.some(x=>!x.name)){alert('결제수단 이름을 입력해 주세요.');return;}
   if(new Set(rows.map(x=>x.type+':'+x.name.toLowerCase())).size!==rows.length){alert('같은 종류와 이름의 결제수단이 이미 있습니다.');return;}
   if(rows.some(p=>p.settlementAccountId&&!rows.some(a=>a.id===p.settlementAccountId&&a.type==='account'))){alert('출금 계좌 연결을 먼저 해제해 주세요.');return;}
@@ -2084,7 +2108,16 @@ if(type==='expense'&&method==='postpaid'&&(child?.groupId==='postpaid'||old?.cat
   entry.postpaidDueDate=old?.date===date&&old.categoryId===categoryId&&old.postpaidDueDate||postpaidDueDate(date,child?.payDay||old?.postpaidPayDay||Number(old?.postpaidDueDate?.slice(8))||1);
   entry.postpaidPayDay=child?.payDay||old?.postpaidPayDay||Number(old?.postpaidDueDate?.slice(8))||1;
   if(postpaidPosted(entry)){alert('이 후불 카드의 납부 완료를 먼저 취소해 주세요.');return;}
-}const payment=(state.paymentMethods||[]).find(p=>p.id===$('lPaymentMethod').value);if(payment){entry.paymentMethodId=payment.id;entry.paymentMethodName=payment.name;entry.paymentMethodType=payment.type;}if(old&&!payment&&old.paymentMethodId===$('lPaymentMethod').value&&old.method===entry.method){entry.paymentMethodId=old.paymentMethodId;entry.paymentMethodName=old.paymentMethodName;entry.paymentMethodType=old.paymentMethodType;}if(entry.method==='credit'){entry.creditBillingMonth=old?.method==='credit'&&old.date===date&&old.paymentMethodId===entry.paymentMethodId?storedCreditMonth(old):newCreditMonth(date,payment);}if(entry.method==='credit'&&creditEntryPaid(entry)){alert('이미 상환 처리된 내역입니다.');return}let delta=ledgerCashDelta(entry)-(old?ledgerCashDelta(old):0);if(state.settings.balance+delta<0){alert('현재 잔액보다 체크카드 지출액이 큽니다. 실제 잔액을 확인해 주세요.');return}const previous=JSON.stringify(state),previousMonth=selectedMonth,previousView=$('viewMonth').value,previousLedgerMonth=ledgerViewedMonth,previousLedgerDate=ledgerSelectedDate;const button=$('ledgerSave');ledgerSaving=true;button.disabled=true;button.textContent='저장 중…';try{syncAnchor();state.settings.balance+=delta;if(old)state.ledgerEntries=state.ledgerEntries.map(e=>e.id===old.id?entry:e);else state.ledgerEntries.push(entry);ledgerViewedMonth=date.slice(0,7);ledgerSelectedDate=date;try{localStorage.setItem(KEY+':'+cloudUser.id,JSON.stringify(state));}catch(e){state=JSON.parse(previous);selectedMonth=previousMonth;$('viewMonth').value=previousView;ledgerViewedMonth=previousLedgerMonth;ledgerSelectedDate=previousLedgerDate;persistLedgerDraft();alert('기기 저장에 실패했습니다. 거래는 반영되지 않았습니다. 저장 공간을 확인한 뒤 다시 시도해 주세요.');return;}if(!old)clearLedgerDraft();editingLedgerId=null;selectedLedgerDay=date;closeModal($('ledgerModal'));modalDrafts.delete($('ledgerModal'));queueCloudSave();render();}finally{ledgerSaving=false;button.disabled=false;button.textContent='저장'}}
+}const payment=(state.paymentMethods||[]).find(p=>p.id===$('lPaymentMethod').value);if(payment){entry.paymentMethodId=payment.id;entry.paymentMethodName=payment.name;entry.paymentMethodType=payment.type;}if(old&&!payment&&old.paymentMethodId===$('lPaymentMethod').value&&old.method===entry.method){entry.paymentMethodId=old.paymentMethodId;entry.paymentMethodName=old.paymentMethodName;entry.paymentMethodType=old.paymentMethodType;}if(entry.method==='credit'){
+  const sameCycle=old?.method==='credit'&&old.date===date&&old.paymentMethodId===entry.paymentMethodId;
+  if(sameCycle){
+    entry.creditBillingMonth=storedCreditMonth(old);
+    if(old.creditBillingRuleVersion===2)entry.creditBillingRuleVersion=2;
+  }else{
+    entry.creditBillingMonth=newCreditMonth(date,payment);
+    entry.creditBillingRuleVersion=2;
+  }
+}if(entry.method==='credit'&&creditEntryPaid(entry)){alert('이미 상환 처리된 내역입니다.');return}let delta=ledgerCashDelta(entry)-(old?ledgerCashDelta(old):0);if(state.settings.balance+delta<0){alert('현재 잔액보다 체크카드 지출액이 큽니다. 실제 잔액을 확인해 주세요.');return}const previous=JSON.stringify(state),previousMonth=selectedMonth,previousView=$('viewMonth').value,previousLedgerMonth=ledgerViewedMonth,previousLedgerDate=ledgerSelectedDate;const button=$('ledgerSave');ledgerSaving=true;button.disabled=true;button.textContent='저장 중…';try{syncAnchor();state.settings.balance+=delta;if(old)state.ledgerEntries=state.ledgerEntries.map(e=>e.id===old.id?entry:e);else state.ledgerEntries.push(entry);ledgerViewedMonth=date.slice(0,7);ledgerSelectedDate=date;try{localStorage.setItem(KEY+':'+cloudUser.id,JSON.stringify(state));}catch(e){state=JSON.parse(previous);selectedMonth=previousMonth;$('viewMonth').value=previousView;ledgerViewedMonth=previousLedgerMonth;ledgerSelectedDate=previousLedgerDate;persistLedgerDraft();alert('기기 저장에 실패했습니다. 거래는 반영되지 않았습니다. 저장 공간을 확인한 뒤 다시 시도해 주세요.');return;}if(!old)clearLedgerDraft();editingLedgerId=null;selectedLedgerDay=date;closeModal($('ledgerModal'));modalDrafts.delete($('ledgerModal'));queueCloudSave();render();}finally{ledgerSaving=false;button.disabled=false;button.textContent='저장'}}
 $('homeTab').onclick=()=>showPage('home');
 $('assetTab').onclick=()=>showPage('asset');
 $('ledgerTab').onclick=()=>showPage('ledger');
@@ -2694,6 +2727,7 @@ function stageAutoLedgerEntry(profile,t,payment){
  const entry={id:entryId,date,type:'expense',method,amount,categoryId:t.category_id,memo:String(t.merchant||'').slice(0,100),paymentMethodId:p.id,paymentMethodName:p.name,paymentMethodType:p.type};
  if(method==='credit'){
  entry.creditBillingMonth=newCreditMonth(date,p);
+ entry.creditBillingRuleVersion=2;
  entry.registeredAt=new Date().toISOString();
  if(creditEntryPaid(entry,profile))throw Error('상환 완료된 결제월');
  }
