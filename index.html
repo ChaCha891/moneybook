@@ -401,8 +401,19 @@ html[data-night=true] .ledger-workspace .calendar-day[data-has-entry="true"]:not
 @media(max-width:720px){
  .ledger-workspace.sheet-open{display:block}
  .ledger-workspace.sheet-open .ledger-overview{transform:translateX(-12%);transform-origin:left top;opacity:.64;pointer-events:none}
- .ledger-workspace .ledger-sheet{position:fixed;z-index:20;right:0;top:max(3px,env(safe-area-inset-top));bottom:calc(67px + env(safe-area-inset-bottom));width:calc(100% - 10px);max-width:540px;overflow:auto;overscroll-behavior:contain;box-shadow:-8px 0 24px #0003;border-radius:13px 0 0 13px}
- .ledger-sheet-header{position:sticky;top:0;z-index:2}
+ /* Mobile sheet: constrain its height and give the transaction table one independent scroll viewport. */
+ .ledger-workspace .ledger-sheet{position:fixed;z-index:20;right:0;top:max(3px,env(safe-area-inset-top,0px));bottom:auto;width:calc(100% - 10px);max-width:540px;height:calc(100vh - max(3px,env(safe-area-inset-top,0px)) - 67px - env(safe-area-inset-bottom,0px));height:calc(100dvh - max(3px,env(safe-area-inset-top,0px)) - 67px - env(safe-area-inset-bottom,0px));min-height:0;overflow:hidden;overscroll-behavior:contain;box-shadow:-8px 0 24px #0003;border-radius:13px 0 0 13px}
+ .ledger-workspace .ledger-sheet:not([hidden]){display:flex;flex-direction:column}
+ .ledger-sheet-header{position:relative;flex:0 0 auto;z-index:2}
+ .ledger-workspace .ledger-sheet-content{display:flex;flex-direction:column;flex:1 1 0;min-height:0;overflow:hidden}
+ .ledger-sheet-toolbar,.ledger-sheet-actions,.ledger-sheet-status,#ledgerSheetSave{flex:0 0 auto}
+ #ledgerSheetTable{display:flex;flex-direction:column;flex:1 1 0;min-height:0;min-width:0;overflow:hidden}
+ #ledgerSheetTable .ledger-sheet-scroll{flex:1 1 0;min-height:0;max-height:100%;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
+ #ledgerSheetTable .ledger-sheet-table thead th{position:sticky;top:0;z-index:1}
+ .ledger-sheet-status{margin:3px 0;min-height:0}
+ .ledger-sheet-status:empty{display:none}
+ .ledger-sheet-actions{margin-top:6px}
+ #ledgerSheetSave{margin-top:5px}
  .ledger-workspace .calendar-day,.ledger-workspace .calendar-day[aria-current="date"]{min-height:40px}
  .ledger-workspace .ledger-sheet-content{padding:8px 5px 0}
  .ledger-sheet-toolbar{gap:5px}.ledger-sheet-filters{max-width:none}.ledger-sheet-totals{width:100%}
@@ -1984,11 +1995,16 @@ function openLedgerSheet(){
   if(!accountReady)return;
   if(!ledgerSheetOpen){ledgerSheetOpen=true;ledgerSheetDate=ledgerSelectedDate;ledgerSheetFilter='all';ledgerSheetRenderedDate='';}
   renderLedger();
+  resetLedgerSheetScroll();
+}
+function resetLedgerSheetScroll(){
   $('ledgerSheetPanel').scrollTop=0;
+  const scroller=$('ledgerSheetTable').querySelector('.ledger-sheet-scroll');
+  if(scroller)scroller.scrollTop=0;
 }
 function changeLedgerDay(step){
   const date=new Date(ledgerSheetDate+'T12:00:00');date.setDate(date.getDate()+step);
-  selectLedgerDate(statsDate(date));$('ledgerSheetPanel').scrollTop=0;
+  selectLedgerDate(statsDate(date));resetLedgerSheetScroll();
 }
 function sheetTransport(row){
   if(row.type!=='expense')return false;
@@ -2108,6 +2124,9 @@ function ledgerSheetReadonlyRow(entry,index){
 }
 function renderLedgerSheetTable(){
   const draft=currentLedgerDayDraft(),container=$('ledgerSheetTable');
+  // Preserve the table's position for edits on the same day, but start new days at the top.
+  const previousScroll=ledgerSheetRenderedDate===ledgerSheetDate?container.querySelector('.ledger-sheet-scroll'):null;
+  const scrollTop=previousScroll?.scrollTop||0,scrollLeft=previousScroll?.scrollLeft||0;
   container.innerHTML='<div class="ledger-sheet-scroll"><table class="ledger-sheet-table" aria-label="일별 거래 입력표"><colgroup><col class="sheet-check-col"><col class="sheet-number-col"><col class="sheet-memo-col"><col class="sheet-payment-col"><col class="sheet-category-col"><col><col class="sheet-menu-col"></colgroup><thead><tr><th scope="col"><input type="checkbox" id="ledgerSheetSelectAll" aria-label="표시된 행 전체 선택"></th><th scope="col">No.</th><th scope="col">내역 (내용)</th><th scope="col">결제수단</th><th scope="col">분류</th><th scope="col">금액</th><th scope="col" aria-label="행 메뉴"></th></tr></thead><tbody></tbody></table></div>';
   const body=container.querySelector('tbody');let index=0;
   for(const entry of sheetDerivedEntries(draft.date))if(sheetMatchesType(entry)&&!draft.rows.some(r=>r.base?.id&&r.base.id===entry.id))body.append(ledgerSheetReadonlyRow(entry,++index));
@@ -2131,6 +2150,8 @@ function renderLedgerSheetTable(){
   }
   $('ledgerSheetSelectAll').onchange=e=>{for(const row of sheetVisibleRows(draft))row.checked=e.target.checked;renderLedgerSheetTable();};
   updateLedgerSheetToolbar();ledgerSheetRenderedDate=ledgerSheetDate;
+  const scroller=container.querySelector('.ledger-sheet-scroll');
+  if(scroller){scroller.scrollTop=scrollTop;scroller.scrollLeft=scrollLeft;}
 }
 function renderLedgerSheet(){
   $('ledgerWorkspace').classList.toggle('sheet-open',ledgerSheetOpen);$('ledgerSheetPanel').hidden=!ledgerSheetOpen;
