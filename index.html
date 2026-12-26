@@ -320,14 +320,19 @@ html[data-night=true] .ledger-workspace{--ledger-green:#67ab74;--ledger-deep:#16
 .ledger-workspace #ledgerToday{font-size:10px;padding:4px 6px;min-height:26px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
 .ledger-workspace .ledger-calendar{gap:2px;grid-template-columns:repeat(7,minmax(0,1fr))}
 .ledger-workspace .week-day{text-align:center;padding:5px 0;font-size:13px;font-weight:700}
-.ledger-workspace .calendar-day,.ledger-workspace .calendar-day[aria-current="date"]{display:grid;place-items:center;min-height:42px;padding:1px;background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible;text-align:center;color:var(--ink);container-type:normal}
+.ledger-workspace .calendar-day,.ledger-workspace .calendar-day[aria-current="date"]{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr;place-items:center;justify-content:stretch;align-content:stretch;min-height:42px;padding:1px;background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible;text-align:center;color:var(--ink);container-type:normal}
 .ledger-workspace .calendar-day.holiday{color:var(--red)}.ledger-workspace .calendar-day.saturday{color:#2563eb}
 html[data-night=true] .ledger-workspace .calendar-day.saturday{color:#92baff}
 .ledger-workspace .calendar-day[aria-pressed=true]{border:0;background:transparent;box-shadow:none}
-.ledger-workspace .calendar-day-heading{display:grid;place-items:center;width:100%;min-height:0}
-.ledger-workspace .calendar-day .day-number,.ledger-workspace .calendar-day[aria-current="date"] .day-number{display:grid;place-items:center;width:34px;height:34px;min-width:0;padding:0;border-radius:50%;background:transparent;color:inherit;font-size:15px;font-weight:650}
-.ledger-workspace .calendar-day[aria-current="date"]:not([aria-pressed=true]) .day-number{border:1px solid var(--ledger-green);color:var(--ledger-green)}
-.ledger-workspace .calendar-day[aria-pressed=true] .day-number{color:white;background:#24732b;font-weight:800}
+.ledger-workspace .calendar-day-heading{display:grid;grid-template-columns:minmax(0,1fr);place-items:center;width:100%;min-height:0}
+/* The marker is a square box with a circular fill. Today's square is
+   centered on that marker, not on the whole grid cell. */
+.ledger-workspace .calendar-day .day-number,.ledger-workspace .calendar-day[aria-current="date"] .day-number{position:relative;display:grid;place-items:center;justify-self:center;align-self:center;width:min(34px,calc(100% - 6px));height:auto;aspect-ratio:1;min-width:0;min-height:0;box-sizing:border-box;margin:0;padding:0;border:0;border-radius:50%;background:transparent;color:inherit;font-size:15px;font-weight:650;line-height:1}
+.ledger-workspace .calendar-day[data-has-entry="true"]:not([aria-pressed="true"]) .day-number{background:#cce5cf;font-weight:750}
+html[data-night=true] .ledger-workspace .calendar-day[data-has-entry="true"]:not([aria-pressed="true"]) .day-number{background:#375c42;color:#f1f8f2}
+.ledger-workspace .ledger-calendar .calendar-day[aria-current="date"][aria-pressed="true"]{border:0;box-shadow:none;background:transparent}
+.ledger-workspace .calendar-day[aria-current="date"] .day-number::after{content:"";position:absolute;inset:-3px;box-sizing:border-box;border:1px solid var(--ledger-green);border-radius:0;pointer-events:none}
+.ledger-workspace .calendar-day[aria-pressed="true"] .day-number{color:white;background:#24732b;font-weight:800}
 .ledger-summary-card{border:1px solid var(--ledger-tint);border-radius:13px;overflow:hidden;background:var(--surface)}
 .ledger-summary-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;background:var(--ledger-tint)}
 .ledger-summary-head h2{font-size:16px;margin:0;font-weight:800;line-height:1.35}
@@ -1911,12 +1916,13 @@ function renderLedger(){
   const month=ledgerViewedMonth,today=statsDate(new Date());lastCalendarDate=today;
   if(!validLedgerSheetDate(ledgerSelectedDate)||!ledgerSelectedDate.startsWith(month))ledgerSelectedDate=month===today.slice(0,7)?today:month+'-01';
   selectedLedgerDay=ledgerSelectedDate;
+  const entryDates=new Set(calendarLedgerEntries(month).map(entry=>entry.date));
   $('ledgerToday').classList.toggle('is-current',month===today.slice(0,7));$('ledgerMonthButton').textContent=monthName(month);
   const [y,m]=month.split('-').map(Number),days=new Date(y,m,0).getDate(),start=new Date(y,m-1,1).getDay();
   let html=['일','월','화','수','목','금','토'].map(day=>'<div class="week-day '+(day==='일'?'holiday':day==='토'?'saturday':'')+'">'+day+'</div>').join('')+'<div></div>'.repeat(start);
   for(let day=1;day<=days;day++){
-    const date=month+'-'+String(day).padStart(2,'0'),holiday=koreanHoliday(date),weekday=(start+day-1)%7;
-    html+='<button type="button" class="calendar-day '+(holiday||weekday===0?'holiday':weekday===6?'saturday':'')+'" data-ledger-day="'+date+'" '+(date===today?'aria-current="date"':'')+' aria-pressed="'+(date===ledgerSelectedDate)+'" aria-label="'+ledgerDateLabel(date)+(holiday?' '+holiday:'')+'"><span class="calendar-day-heading"><span class="day-number">'+day+'</span></span></button>';
+    const date=month+'-'+String(day).padStart(2,'0'),holiday=koreanHoliday(date),weekday=(start+day-1)%7,hasEntry=entryDates.has(date);
+    html+='<button type="button" class="calendar-day '+(holiday||weekday===0?'holiday':weekday===6?'saturday':'')+'" data-ledger-day="'+date+'" data-has-entry="'+hasEntry+'" '+(date===today?'aria-current="date"':'')+' aria-pressed="'+(date===ledgerSelectedDate)+'" aria-label="'+ledgerDateLabel(date)+(holiday?' '+holiday:'')+(hasEntry?' · 거래 내역 있음':'')+'"><span class="calendar-day-heading"><span class="day-number">'+day+'</span></span></button>';
   }
   $('ledgerCalendar').innerHTML=html;
   $('ledgerCalendar').querySelectorAll('[data-ledger-day]').forEach(button=>button.onclick=()=>selectLedgerDate(button.dataset.ledgerDay));
